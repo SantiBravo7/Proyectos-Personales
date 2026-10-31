@@ -93,6 +93,19 @@ details[open] summary::after{content:"－"}
 .hi .a{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
 .hi .a .btn{min-height:44px;font-size:14px;padding:0 10px}
 .hist-empty{color:var(--mute);text-align:center;padding:40px 10px}
+/* items comunes */
+.add-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 8px}
+.add-row .add{margin:0}
+.add.solid{border-style:solid;background:var(--soft)}
+#common{position:fixed;inset:0;background:#fff;z-index:9;display:flex;flex-direction:column}
+#common .pv-body{background:#fff;padding:14px 16px 24px}
+#common .in{max-width:640px;margin:0 auto}
+.ci{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;background:#fff}
+.ci.on{border-color:var(--blue);background:var(--soft)}
+.ci label{flex:1;display:flex;align-items:center;gap:12px;margin:0;padding:12px 6px 12px 14px;min-height:56px;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer}
+.ci input[type=checkbox]{width:24px;height:24px;min-height:0;padding:0;flex:none;accent-color:var(--blue)}
+.ci .link{flex:none}
+.ci-new{display:grid;grid-template-columns:1fr auto;gap:10px;margin:0 0 16px}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
@@ -110,13 +123,16 @@ details[open] summary::after{content:"－"}
       <div class="f"><label for="num">N° de cotización</label><input id="num" inputmode="numeric" autocomplete="off"></div>
       <div class="f"><label for="date">Fecha</label><input id="date" type="date"></div>
     </div>
-    <div class="f"><label for="client">Cliente</label><input id="client" autocomplete="off" placeholder="Nombre del cliente"></div>
+    <div class="f"><label for="client">Cliente</label><input id="client" list="clientList" autocomplete="off" placeholder="Nombre del cliente"><datalist id="clientList"></datalist></div>
   </section>
 
   <section class="blk">
     <h2>Ítems</h2>
     <div id="items"></div>
-    <button class="add" id="add" type="button">+ Agregar ítem</button>
+    <div class="add-row">
+      <button class="add" id="add" type="button">+ Agregar ítem</button>
+      <button class="add solid" id="btnCommon" type="button">Items comunes</button>
+    </div>
   </section>
 
   <section class="blk">
@@ -171,6 +187,20 @@ details[open] summary::after{content:"－"}
   <div class="pv-body"><div class="in">
     <div class="f"><input id="histQ" type="search" placeholder="Buscar por cliente o fecha" autocomplete="off"></div>
     <div id="histList"></div>
+  </div></div>
+</div>
+
+<div id="common" hidden>
+  <div class="pv-top"><button class="btn ghost small" id="commonBack" type="button">← Volver</button><b>Items comunes</b></div>
+  <div class="pv-body"><div class="in">
+    <div class="ci-new">
+      <input id="commonNew" placeholder="Nuevo ítem común" autocomplete="off">
+      <button class="btn ghost" id="commonAdd" type="button">Crear</button>
+    </div>
+    <div id="commonList"></div>
+  </div></div>
+  <div class="pv-bar"><div class="in">
+    <button class="btn primary newq" id="commonApply" type="button" style="margin-top:0" disabled>Agregar a la cotización</button>
   </div></div>
 </div>
 
@@ -240,6 +270,51 @@ function refreshTotals(){
 $("#add").addEventListener("click", () => {
   items.push({ desc: "", qty: "1", price: "" }); renderItems();
   const last = document.querySelectorAll("#items textarea"); last[last.length - 1].focus();
+});
+
+/* ---------- items comunes ---------- */
+let commonItems = [];
+try { const v = JSON.parse(store.get("jt_common", "[]")); if(Array.isArray(v)) commonItems = v.filter(x => typeof x === "string"); } catch(e){}
+let commonSel = new Set();
+const saveCommon = () => store.set("jt_common", JSON.stringify(commonItems));
+function renderCommon(){
+  const box = $("#commonList"); box.innerHTML = "";
+  if(!commonItems.length){ box.innerHTML = '<p class="hist-empty">Todavía no hay ítems comunes. Creá el primero arriba.</p>'; }
+  commonItems.forEach((txt, i) => {
+    const row = document.createElement("div"); row.className = "ci" + (commonSel.has(txt) ? " on" : "");
+    const lb = document.createElement("label"), cb = document.createElement("input"), sp = document.createElement("span");
+    cb.type = "checkbox"; cb.checked = commonSel.has(txt); sp.textContent = txt;
+    cb.addEventListener("change", () => { cb.checked ? commonSel.add(txt) : commonSel.delete(txt); row.classList.toggle("on", cb.checked); updApply(); });
+    lb.append(cb, sp);
+    const del = document.createElement("button"); del.type = "button"; del.className = "link"; del.textContent = "Borrar";
+    del.addEventListener("click", () => { commonItems.splice(i, 1); commonSel.delete(txt); saveCommon(); renderCommon(); });
+    row.append(lb, del); box.appendChild(row);
+  });
+  updApply();
+}
+function updApply(){
+  const n = commonSel.size, b = $("#commonApply");
+  b.disabled = !n; b.textContent = n ? `Agregar ${n} a la cotización` : "Agregar a la cotización";
+}
+function addCommonNew(){
+  const t = $("#commonNew").value.trim().replace(/\s+/g, " ");
+  if(!t) return;
+  if(!commonItems.includes(t)){ commonItems.push(t); saveCommon(); }
+  commonSel.add(t); $("#commonNew").value = ""; renderCommon();
+}
+$("#btnCommon").addEventListener("click", () => { commonSel = new Set(); renderCommon(); $("#common").hidden = false; });
+$("#commonBack").addEventListener("click", () => { $("#common").hidden = true; });
+$("#commonAdd").addEventListener("click", addCommonNew);
+$("#commonNew").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); addCommonNew(); } });
+$("#commonApply").addEventListener("click", () => {
+  const chosen = commonItems.filter(t => commonSel.has(t));
+  if(!chosen.length) return;
+  /* solo texto: el monto lo completa la persona */
+  if(items.length === 1 && !items[0].desc.trim() && !items[0].price.trim()) items = [];
+  chosen.forEach(t => items.push({ desc: t, qty: "1", price: "" }));
+  renderItems(); $("#common").hidden = true;
+  toast(chosen.length === 1 ? "Ítem agregado. Completá el precio." : `${chosen.length} ítems agregados. Completá los precios.`);
+  const ps = document.querySelectorAll('#items [data-k="price"]'); if(ps.length) ps[ps.length - chosen.length].focus();
 });
 
 /* ---------- configuración persistente ---------- */
@@ -528,7 +603,7 @@ async function generate(saved){
   const slug = d.client.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const name = `Cotizacion-${d.date.replace(/\//g, "-")}-${slug || "Cliente"}.pdf`;
   last = { blob, name, file: new File([blob], name, { type: "application/pdf" }) };
-  if(!saved){ saveHistory(d); const next = (parseInt(d.num, 10) || 0) + 1; store.set("jt_next", String(next)); $("#num").value = pad(next); }
+  if(!saved){ saveHistory(d); saveClient(d.client); const next = (parseInt(d.num, 10) || 0) + 1; store.set("jt_next", String(next)); $("#num").value = pad(next); }
   $("#pvMsg").innerHTML = `<b>${name}</b> se generó. Descargalo o compartilo.`;
   const canShare = !!(navigator.canShare && navigator.canShare({ files: [last.file] }));
   $("#btnShare").hidden = !canShare; $("#actsDone").classList.toggle("one", !canShare);
@@ -567,6 +642,25 @@ function saveHistory(d){
   const h = loadHistory();
   h.unshift(e); store.set("jt_hist", JSON.stringify(h)); refreshHistBtn();
 }
+/* clientes guardados, ordenados alfabéticamente */
+const clientKey = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const sortClients = a => a.sort((x, y) => x.localeCompare(y, "es", { sensitivity: "base" }));
+function loadClients(){
+  try { const a = JSON.parse(store.get("jt_clients", "")); if(Array.isArray(a)) return a; } catch(e){}
+  const seen = new Set(), out = [];
+  loadHistory().forEach(e => { const n = (e.client || "").trim(), k = clientKey(n); if(n && !seen.has(k)){ seen.add(k); out.push(n); } });
+  return sortClients(out);
+}
+function refreshClientList(){
+  const dl = $("#clientList"); dl.innerHTML = "";
+  loadClients().forEach(n => { const o = document.createElement("option"); o.value = n; dl.appendChild(o); });
+}
+function saveClient(name){
+  name = (name || "").trim().replace(/\s+/g, " "); if(!name) return;
+  const c = loadClients();
+  if(!c.some(x => clientKey(x) === clientKey(name))) c.push(name);
+  store.set("jt_clients", JSON.stringify(sortClients(c))); refreshClientList();
+}
 function refreshHistBtn(){ const n = loadHistory().length; $("#btnHist").textContent = n ? `Cotizaciones anteriores (${n})` : "Cotizaciones anteriores"; }
 function renderHistory(){
   const q = $("#histQ").value.trim().toLowerCase(), box = $("#histList");
@@ -598,6 +692,7 @@ $("#btnHist").addEventListener("click", () => { $("#histQ").value = ""; renderHi
 $("#histBack").addEventListener("click", () => { $("#hist").hidden = true; });
 $("#histQ").addEventListener("input", renderHistory);
 refreshHistBtn();
+refreshClientList();
 
 /* modo sin conexión: solo cuando se abre desde la web (no como archivo local) */
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){

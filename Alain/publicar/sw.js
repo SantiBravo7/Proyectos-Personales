@@ -1,6 +1,6 @@
 /* cotizacionesJT: guarda la app para usarla sin conexión.
    Cambiar VERSION al publicar cambios fuerza a renovar lo guardado. */
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = "cotizacionesjt-" + VERSION;
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
