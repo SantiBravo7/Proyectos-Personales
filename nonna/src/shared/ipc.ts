@@ -1,0 +1,59 @@
+// Contrato IPC entre renderer y main. Única fuente de canales, tipos y códigos de error.
+
+export const PAYMENT_METHODS = ["efectivo", "transferencia", "tarjeta"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+export const MENU_KINDS = ["dish", "garnish", "drink"] as const;
+export type MenuKind = (typeof MENU_KINDS)[number];
+
+export type ErrorCode =
+  | "VALIDATION"
+  | "NOT_FOUND"
+  | "NO_OPEN_SESSION"
+  | "SESSION_ALREADY_OPEN"
+  | "SESSION_CLOSED"
+  | "INSUFFICIENT_CASH"
+  | "ALREADY_VOIDED"
+  | "DUPLICATE_NAME"
+  | "INACTIVE_ITEM"
+  | "SECURE_STORAGE_UNAVAILABLE"
+  | "INTERNAL";
+
+export type AppError = { code: ErrorCode; message: string };
+export type Result<T> = { ok: true; data: T } | { ok: false; error: AppError };
+
+export function ok<T>(data: T): Result<T> {
+  return { ok: true, data };
+}
+
+export function fail(code: ErrorCode, message: string): Result<never> {
+  return { ok: false, error: { code, message } };
+}
+
+export type IpcContract = {
+  "app:version": { input: null; output: { version: string } };
+};
+
+export type IpcChannel = keyof IpcContract;
+export type IpcInput<C extends IpcChannel> = IpcContract[C]["input"];
+export type IpcOutput<C extends IpcChannel> = IpcContract[C]["output"];
+
+// Agregar cada canal nuevo acá Y en IpcContract. Si falta en esta lista, ALL_CHANNELS_LISTED no compila.
+export const IPC_CHANNELS = ["app:version"] as const satisfies readonly IpcChannel[];
+
+type MissingChannels = Exclude<IpcChannel, (typeof IPC_CHANNELS)[number]>;
+export const ALL_CHANNELS_LISTED: [MissingChannels] extends [never] ? true : false = true;
+
+export type IpcHandlers = {
+  [C in IpcChannel]: (input: unknown) => Promise<Result<IpcOutput<C>>> | Result<IpcOutput<C>>;
+};
+
+export type NonnaBridge = {
+  invoke<C extends IpcChannel>(channel: C, input: IpcInput<C>): Promise<Result<IpcOutput<C>>>;
+};
+
+declare global {
+  interface Window {
+    nonna: NonnaBridge;
+  }
+}
