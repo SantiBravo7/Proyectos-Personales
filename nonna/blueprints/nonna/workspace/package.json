@@ -1,0 +1,59 @@
+{
+  "name": "nonna",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nonna: punto de venta offline para una rotisería, con tablero web de ventas",
+  "author": "Nonna",
+  "type": "module",
+  "main": "out/main/index.js",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "smoke": "electron . --smoke",
+    "pack:dir": "electron-vite build && electron-builder --win dir --x64 --publish never",
+    "dist": "electron-vite build && electron-builder --win nsis --x64 --publish never",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome check --error-on-warnings .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test -c playwright.config.ts",
+    "test:e2e:web": "playwright test -c playwright.web.config.ts",
+    "db:generate": "drizzle-kit generate",
+    "web:dev": "vite --config vite.web.config.ts",
+    "web:build": "vite build --config vite.web.config.ts",
+    "web:build:mock": "vite build --config vite.web.config.ts --mode mock",
+    "web:preview:mock": "vite preview --config vite.web.config.ts --mode mock",
+    "deploy:web": "vite build --config vite.web.config.ts && wrangler deploy"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0",
+    "drizzle-orm": "0.45.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
+    "@supabase/supabase-js": "2.120.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "drizzle-kit": "0.31.11",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
+  }
+}

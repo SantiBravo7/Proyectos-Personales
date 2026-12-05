@@ -1,0 +1,32 @@
+appId: ar.nonna.rotiseria
+productName: Nonna
+copyright: Copyright 2026 Nonna
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: drizzle
+    to: drizzle
+# Precauciones no verificadas para better-sqlite3 13 (N-API, prebuild win32-x64): no recompilar
+# contra Electron y dejar el .node fuera del asar.
+npmRebuild: false
+asarUnpack:
+  - "**/*.node"
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  # Sin firma de código (aceptado): evita descargar herramientas de firma.
+  signAndEditExecutable: false
+  artifactName: nonna-setup-${version}.${ext}
+nsis:
+  oneClick: true
+  perMachine: false
+  shortcutName: Nonna
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  deleteAppDataOnUninstall: false

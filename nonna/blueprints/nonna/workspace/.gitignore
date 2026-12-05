@@ -1,0 +1,16 @@
+node_modules/
+out/
+dist-web/
+release/
+.tmp/
+test-results/
+playwright-report/
+.wrangler/
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env
+.env.*
+!.env.example
+.claude/settings.local.json

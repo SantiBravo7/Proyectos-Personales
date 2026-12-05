@@ -1,0 +1,551 @@
+[
+  {
+    "id": "E1-T1",
+    "title": "Esqueleto Electron con IPC tipado y modo smoke",
+    "epic": "01-base-y-ventas",
+    "dependencies": [],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `pnpm typecheck` runs THE SYSTEM SHALL exit 0, including the `@ts-expect-error` proof that an `IpcHandlers` map missing a channel does not compile.",
+      "WHEN `pnpm test tests/unit/ipc-contract.test.ts` runs THE SYSTEM SHALL exit 0 with every channel of `IPC_CHANNELS` listed exactly once and `ok`/`fail` returning the `{ ok, data }` / `{ ok, error: { code, message } }` envelope.",
+      "WHEN `pnpm build` runs THE SYSTEM SHALL write `out/main/index.js`, `out/preload/index.cjs` and `out/renderer/index.html`.",
+      "WHEN `pnpm smoke` runs after the build THE SYSTEM SHALL exit 0 and write a `NONNA_SMOKE_OK` line containing `ui=ok` to `.tmp/smoke/smoke.txt`, proving a hidden window loaded the built renderer and `window.nonna.invoke('app:version', null)` returned `{ ok: true }` through the preload.",
+      "WHEN `pnpm pack:dir` runs and `./release/win-unpacked/Nonna.exe --smoke` is executed THE SYSTEM SHALL exit 0 and rewrite `.tmp/smoke/smoke.txt` with a `NONNA_SMOKE_OK` line containing `ui=ok`.",
+      "WHEN `pnpm lint` runs THE SYSTEM SHALL exit 0 with zero errors and zero warnings."
+    ],
+    "verify": [
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm test tests/unit/ipc-contract.test.ts",
+      "pnpm build",
+      "test -f out/main/index.js",
+      "test -f out/preload/index.cjs",
+      "test -f out/renderer/index.html",
+      "rm -f .tmp/smoke/smoke.txt",
+      "pnpm smoke",
+      "grep -q \"^NONNA_SMOKE_OK .*ui=ok\" .tmp/smoke/smoke.txt",
+      "pnpm pack:dir",
+      "rm -f .tmp/smoke/smoke.txt",
+      "./release/win-unpacked/Nonna.exe --smoke",
+      "grep -q \"^NONNA_SMOKE_OK .*ui=ok\" .tmp/smoke/smoke.txt"
+    ],
+    "checkpoint": "nonna-01-scaffold",
+    "files": [
+      "src/main/index.ts",
+      "src/preload/index.ts",
+      "src/shared/ipc.ts",
+      "src/renderer/src/App.tsx",
+      "tests/unit/ipc-contract.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T2",
+    "title": "Base local SQLite con migraciones",
+    "epic": "01-base-y-ventas",
+    "dependencies": ["E1-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `pnpm db:generate` runs on the step-2 schema THE SYSTEM SHALL exit 0 and write the SQL migration and `drizzle/meta/_journal.json` into `drizzle/`.",
+      "WHEN `pnpm test tests/unit/db.test.ts` applies the migrations to an in-memory database THE SYSTEM SHALL find every table declared in `src/main/db/schema.ts` with exactly the columns the schema declares.",
+      "WHEN a database file written by a previous run is reopened by `openDatabase` THE SYSTEM SHALL return the previously written rows intact, report `journal_mode` `wal` and `foreign_keys` `1`.",
+      "WHEN a `comandas` row references a `session_id` that does not exist THE SYSTEM SHALL reject the insert with error code `SQLITE_CONSTRAINT_FOREIGNKEY`.",
+      "WHEN `pnpm smoke` runs after `pnpm build` THE SYSTEM SHALL exit 0 and write `db=ok` and `ui=ok` on the `NONNA_SMOKE_OK` line of `.tmp/smoke/smoke.txt`, proving `better-sqlite3` loads inside Electron.",
+      "WHEN `./release/win-unpacked/Nonna.exe --smoke` runs after `pnpm pack:dir` THE SYSTEM SHALL exit 0 and write `db=ok` and `ui=ok`, proving the packaged app finds its native module and the `drizzle` migrations under `resources`."
+    ],
+    "verify": [
+      "pnpm db:generate",
+      "test -f drizzle/meta/_journal.json",
+      "pnpm test tests/unit/db.test.ts",
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build",
+      "rm -f .tmp/smoke/smoke.txt",
+      "pnpm smoke",
+      "grep -q \"^NONNA_SMOKE_OK .*db=ok.*ui=ok\" .tmp/smoke/smoke.txt",
+      "pnpm pack:dir",
+      "rm -f .tmp/smoke/smoke.txt",
+      "./release/win-unpacked/Nonna.exe --smoke",
+      "grep -q \"^NONNA_SMOKE_OK .*db=ok.*ui=ok\" .tmp/smoke/smoke.txt"
+    ],
+    "checkpoint": "nonna-02-local-db",
+    "files": [
+      "src/main/db/schema.ts",
+      "src/main/db/client.ts",
+      "drizzle/**",
+      "src/main/index.ts",
+      "tests/unit/db.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T3",
+    "title": "Servicio de menú y canales IPC",
+    "epic": "01-base-y-ventas",
+    "dependencies": ["E1-T2"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `createMenuItem` receives `{ kind: \"dish\", name: \"Pollo al spiedo\", priceCents: 850000 }` THE SYSTEM SHALL insert one active `menu_items` row with a UUID `id` and return it inside `{ ok: true, data }`.",
+      "WHEN `createMenuItem` or `updateMenuItem` receives a name already used by another item of the same kind, compared trimmed and case-insensitive THE SYSTEM SHALL return `{ ok: false, error: { code: \"DUPLICATE_NAME\" } }` and write nothing.",
+      "WHEN `createMenuItem` receives a negative or non-integer `priceCents`, an empty name or an unknown `kind` THE SYSTEM SHALL return error code `VALIDATION` and write nothing.",
+      "WHEN `setMenuItemActive` sets `active: false` on an item THE SYSTEM SHALL keep the row, and `listMenu` with `includeInactive: false` SHALL omit it while `includeInactive: true` SHALL return it.",
+      "WHEN `pnpm typecheck` runs THE SYSTEM SHALL exit 0 with the handler map in `src/main/ipc.ts` typed as `IpcHandlers`, so a channel without a handler fails compilation."
+    ],
+    "verify": [
+      "pnpm test tests/unit/menu.test.ts",
+      "pnpm test tests/unit/ipc-contract.test.ts",
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build",
+      "rm -f .tmp/smoke/smoke.txt",
+      "pnpm smoke",
+      "grep -q \"^NONNA_SMOKE_OK .*db=ok.*ui=ok\" .tmp/smoke/smoke.txt"
+    ],
+    "checkpoint": "nonna-03-menu-service",
+    "files": [
+      "src/main/services/menu.ts",
+      "src/main/ipc.ts",
+      "src/main/index.ts",
+      "src/shared/ipc.ts",
+      "tests/unit/menu.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T4",
+    "title": "Pantalla Menú, navegación y dinero",
+    "epic": "01-base-y-ventas",
+    "dependencies": ["E1-T3"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `pnpm test tests/unit/money.test.ts` runs THE SYSTEM SHALL exit 0 asserting `formatCents(123450)` is `\"$ 1.234,50\"`, `formatCents(0)` is `\"$ 0,00\"`, `parsePesos(\"1.234,5\")` is `123450`, `parsePesos(\"850\")` is `85000` and `parsePesos(\"1.5\")` and `parsePesos(\"-3\")` are `null`.",
+      "WHEN the menu e2e creates a dish \"Milanesa napolitana\" at \"9.500\" through the Menú screen THE SYSTEM SHALL list it with the text `$ 9.500,00` and it SHALL still be listed after the app is relaunched on the same data directory.",
+      "WHEN the user deactivates that dish THE SYSTEM SHALL show it with the label `Inactivo` only when the `Solo activos` filter is unchecked.",
+      "WHEN a price input contains `abc` and the user saves THE SYSTEM SHALL show the error text `Precio inválido` and create no item.",
+      "WHEN the app shell renders THE SYSTEM SHALL expose navigation buttons with accessible names `Vender`, `Caja`, `Historial`, `Informes`, `Menú` and `Ajustes`, each at least 48 px tall."
+    ],
+    "verify": [
+      "pnpm test tests/unit/money.test.ts",
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build",
+      "pnpm test:e2e tests/e2e/desktop.menu.spec.ts"
+    ],
+    "checkpoint": "nonna-04-menu-ui",
+    "files": [
+      "src/renderer/src/App.tsx",
+      "src/renderer/src/screens/MenuScreen.tsx",
+      "src/shared/money.ts",
+      "tests/unit/money.test.ts",
+      "tests/e2e/desktop.menu.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T5",
+    "title": "Servicio de caja y retiros",
+    "epic": "01-base-y-ventas",
+    "dependencies": ["E1-T3"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `openSession` runs with `openingCents: 0` and no session is open THE SYSTEM SHALL create one `cash_sessions` row whose `business_date` is the device-local date of `opened_at`.",
+      "WHEN `openSession` runs while another session is open THE SYSTEM SHALL return error code `SESSION_ALREADY_OPEN` and leave exactly one open session.",
+      "WHEN `createRetiro` receives an amount greater than the current expected cash, or an empty reason THE SYSTEM SHALL return error code `INSUFFICIENT_CASH` or `VALIDATION` respectively and write no `retiros` row.",
+      "WHEN `closeSession` runs on a session with fondo 10000, cash comandas totalling 50000, a voided cash comanda of 7000, a transferencia comanda of 30000 and retiros of 15000 THE SYSTEM SHALL store `expected_cents` 45000 and `difference_cents` equal to `countedCents` minus 45000.",
+      "WHEN a session opened at 23:30 local time is closed at 01:15 the next day THE SYSTEM SHALL keep `business_date` equal to the opening date.",
+      "WHEN `isClockBehind` compares a device time more than 5 minutes earlier than the latest recorded comanda THE SYSTEM SHALL return `true`, and `false` otherwise."
+    ],
+    "verify": [
+      "pnpm test tests/unit/cash.test.ts",
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build"
+    ],
+    "checkpoint": "nonna-05-cash-service",
+    "files": [
+      "src/main/services/cash.ts",
+      "src/shared/dates.ts",
+      "src/shared/ipc.ts",
+      "src/main/ipc.ts",
+      "tests/unit/cash.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T6",
+    "title": "Servicio de comandas y anulación",
+    "epic": "01-base-y-ventas",
+    "dependencies": ["E1-T5"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `createComanda` receives one line of 2 × a dish priced 850000 with a guarnición priced 200000 paid `efectivo` THE SYSTEM SHALL store `total_cents` 2100000 and a line snapshotting `item_name`, `garnish_name`, `item_unit_cents` 850000, `garnish_unit_cents` 200000 and `line_total_cents` 2100000.",
+      "WHEN the dish price is later changed to 990000 THE SYSTEM SHALL keep the stored comanda and line amounts unchanged.",
+      "WHEN `createComanda` runs with no open session THE SYSTEM SHALL return error code `NO_OPEN_SESSION` and write no row.",
+      "WHEN a line references an inactive item, uses a guarnición on a drink, or has quantity 0 THE SYSTEM SHALL return error code `INACTIVE_ITEM`, `VALIDATION` or `VALIDATION` respectively and write no row.",
+      "WHEN `voidComanda` runs on a comanda of the open session THE SYSTEM SHALL set `voided_at` and keep the row, and WHEN it runs again THE SYSTEM SHALL return `ALREADY_VOIDED`.",
+      "WHEN `voidComanda` targets a comanda whose session is closed THE SYSTEM SHALL return error code `SESSION_CLOSED` and leave the row unchanged."
+    ],
+    "verify": [
+      "pnpm test tests/unit/comandas.test.ts",
+      "pnpm test tests/unit/cash.test.ts",
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build"
+    ],
+    "checkpoint": "nonna-06-comanda-service",
+    "files": [
+      "src/main/services/comandas.ts",
+      "src/shared/cart.ts",
+      "src/shared/ipc.ts",
+      "src/main/ipc.ts",
+      "tests/unit/comandas.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T1",
+    "title": "Pantalla Caja",
+    "epic": "02-mostrador-y-respaldo",
+    "dependencies": ["E1-T4", "E1-T5"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN no session is open and the user enters fondo inicial `0` and presses `Abrir caja` THE SYSTEM SHALL show the status text `Caja abierta` and totals of `$ 0,00` for `Efectivo`, `Transferencia` and `Tarjeta`.",
+      "WHEN the user registers a `Retiro` of `1.500` with motivo `Compra de pan` on a session opened with fondo `2.000` THE SYSTEM SHALL list it with its time and reason and lower `Efectivo esperado` to `$ 500,00`.",
+      "WHEN the user submits a retiro with an empty motivo THE SYSTEM SHALL show the error text `Ingresá un motivo` and add no retiro.",
+      "WHEN the user presses `Cerrar caja` and enters `0` contado on a session with fondo `2.000` and no sales or retiros THE SYSTEM SHALL show `Esperado $ 2.000,00`, `Contado $ 0,00` and `Diferencia -$ 2.000,00`, and after `Confirmar cierre` SHALL show the `Abrir caja` button again."
+    ],
+    "verify": [
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build",
+      "pnpm test:e2e tests/e2e/desktop.cash.spec.ts"
+    ],
+    "checkpoint": "nonna-07-cash-ui",
+    "files": [
+      "src/renderer/src/screens/CashScreen.tsx",
+      "src/renderer/src/App.tsx",
+      "tests/e2e/desktop.cash.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T2",
+    "title": "Pantalla Vender",
+    "epic": "02-mostrador-y-respaldo",
+    "dependencies": ["E1-T6", "E2-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN no session is open THE SYSTEM SHALL show on Vender the text `Abrí la caja para vender` with a button `Ir a Caja` that opens Caja, and SHALL disable `Cobrar`.",
+      "WHEN the user taps a dish tile, picks a guarnición, repeats both taps and chooses `Efectivo` THE SYSTEM SHALL show a cart total equal to 2 × (dish price + guarnición price) and enable `Cobrar`.",
+      "WHEN the user presses `Cobrar` THE SYSTEM SHALL save the comanda, show `Comanda #1 guardada`, empty the cart, and Caja SHALL show that total under `Efectivo`.",
+      "WHEN the cart is empty or no payment method is chosen THE SYSTEM SHALL keep `Cobrar` disabled.",
+      "WHEN a dish is added with `Sin guarnición` THE SYSTEM SHALL price the line at the dish price only."
+    ],
+    "verify": [
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build",
+      "pnpm test:e2e tests/e2e/desktop.sell.spec.ts"
+    ],
+    "checkpoint": "nonna-08-sell-ui",
+    "files": [
+      "src/renderer/src/screens/SellScreen.tsx",
+      "src/renderer/src/components/CartPanel.tsx",
+      "src/renderer/src/App.tsx",
+      "tests/e2e/desktop.sell.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T3",
+    "title": "Historial y anulación",
+    "epic": "02-mostrador-y-respaldo",
+    "dependencies": ["E2-T2"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN two comandas exist for today THE SYSTEM SHALL list both on Historial, newest first, each showing number, time, payment method and total.",
+      "WHEN the user types an item name in `Buscar` THE SYSTEM SHALL show only comandas containing a line with that item or guarnición.",
+      "WHEN the user opens a comanda of the open session, presses `Anular comanda` and confirms THE SYSTEM SHALL mark it with the label `Anulada`, keep it listed, and Caja SHALL exclude its amount from the totals.",
+      "WHEN a comanda belongs to a closed session THE SYSTEM SHALL not show the `Anular comanda` button in its detail."
+    ],
+    "verify": [
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build",
+      "pnpm test:e2e tests/e2e/desktop.history.spec.ts"
+    ],
+    "checkpoint": "nonna-09-history-ui",
+    "files": [
+      "src/renderer/src/screens/HistoryScreen.tsx",
+      "src/renderer/src/App.tsx",
+      "tests/e2e/desktop.history.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T4",
+    "title": "Servicio de informes",
+    "epic": "02-mostrador-y-respaldo",
+    "dependencies": ["E1-T6"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `getReport` runs for a day with comandas paid in each method THE SYSTEM SHALL return `totalCents` equal to the sum of `byPayment` totals and equal to the sum of every `items` total.",
+      "WHEN a comanda of that day is voided THE SYSTEM SHALL exclude its amount and its line quantities from the report.",
+      "WHEN a dish was sold 3 times with guarnición \"Papas fritas\" and 2 times without THE SYSTEM SHALL report quantity 5 for the dish and quantity 3 for \"Papas fritas\" as a `garnish` item.",
+      "WHEN `getReport` runs for month `2026-12` THE SYSTEM SHALL include every day of that month and no comanda from `2026-11-30` or `2027-01-01`.",
+      "WHEN a session opened on `2026-12-05` has a comanda created at 00:40 on `2026-12-06` THE SYSTEM SHALL count it in the `2026-12-05` day report.",
+      "WHEN `items` are returned THE SYSTEM SHALL order them by kind (`dish`, `garnish`, `drink`) and then by name, never by quantity."
+    ],
+    "verify": [
+      "pnpm test tests/unit/reports.test.ts",
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build"
+    ],
+    "checkpoint": "nonna-10-reports-service",
+    "files": [
+      "src/shared/reports.ts",
+      "src/main/services/reports.ts",
+      "src/shared/ipc.ts",
+      "src/main/ipc.ts",
+      "tests/unit/reports.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T5",
+    "title": "Pantalla Informes, modo oscuro y aviso de reloj",
+    "epic": "02-mostrador-y-respaldo",
+    "dependencies": ["E2-T3", "E2-T4"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the user opens Informes after selling one dish in `Efectivo` and one drink in `Tarjeta` THE SYSTEM SHALL show a `Día` total equal to both sales, the per-method totals, and one row per item with its quantity.",
+      "WHEN the user switches to `Mes` and to `Año` THE SYSTEM SHALL show totals that include today's sales.",
+      "WHEN the selected day has no sales THE SYSTEM SHALL show the text `Sin ventas en este período`.",
+      "WHEN the user presses `Modo oscuro` THE SYSTEM SHALL add the `dark` class to `<html>`, and after a relaunch on the same data directory the class SHALL still be present.",
+      "WHEN the app starts for the first time THE SYSTEM SHALL render in light mode with no `dark` class on `<html>`."
+    ],
+    "verify": [
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build",
+      "pnpm test:e2e tests/e2e/desktop.reports.spec.ts",
+      "pnpm test:e2e tests/e2e/desktop.theme.spec.ts"
+    ],
+    "checkpoint": "nonna-11-reports-ui",
+    "files": [
+      "src/renderer/src/screens/ReportsScreen.tsx",
+      "src/renderer/src/App.tsx",
+      "tests/e2e/desktop.reports.spec.ts",
+      "tests/e2e/desktop.theme.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T6",
+    "title": "Copias de seguridad diarias",
+    "epic": "02-mostrador-y-respaldo",
+    "dependencies": ["E2-T4"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `runDailyBackup` runs twice on the same local day THE SYSTEM SHALL leave exactly one file named `nonna-YYYY-MM-DD.db` for that day in the backup directory.",
+      "WHEN the backup file is opened with `better-sqlite3` THE SYSTEM SHALL contain the rows present in the source database at backup time.",
+      "WHEN more than `BACKUP_RETENTION` backup files exist THE SYSTEM SHALL delete the oldest ones until exactly `BACKUP_RETENTION` remain, and SHALL never delete files that do not match `nonna-YYYY-MM-DD.db`.",
+      "WHEN `runManualBackup` runs on a day that already has a backup THE SYSTEM SHALL overwrite that day's file with the current data."
+    ],
+    "verify": [
+      "pnpm test tests/unit/backup.test.ts",
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build",
+      "rm -f .tmp/smoke/smoke.txt",
+      "pnpm smoke",
+      "grep -q \"^NONNA_SMOKE_OK .*db=ok.*ui=ok\" .tmp/smoke/smoke.txt"
+    ],
+    "checkpoint": "nonna-12-backup",
+    "files": [
+      "src/main/services/backup.ts",
+      "src/shared/ipc.ts",
+      "src/main/ipc.ts",
+      "tests/unit/backup.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T1",
+    "title": "Esquema de nube, RLS y mapeo",
+    "epic": "03-nube-y-entrega",
+    "dependencies": ["E1-T6"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `pnpm test tests/unit/cloud-sql.test.ts` statically parses `supabase/migrations/0001_nonna_init.sql` THE SYSTEM SHALL find a `create table public.<name>` for every table in `CLOUD_TABLES` plus `device_status` and `allowed_identities`, each with `enable row level security`.",
+      "WHEN the same test maps one sample local row per entity through `toCloudRow` THE SYSTEM SHALL find every resulting column name declared in that table's `create table` block.",
+      "WHEN the SQL text is scanned THE SYSTEM SHALL find no `grant` to `anon`, no `delete` policy, a `select` policy per table checking `public.nonna_role() in ('owner', 'device')`, and `insert` and `update` policies checking `public.nonna_role() = 'device'`.",
+      "WHEN the SQL text is scanned THE SYSTEM SHALL find `public.hook_before_user_created(event jsonb)` returning a `jsonb` error with `http_code` 403 for emails not in `allowed_identities`, `grant execute` on it to `supabase_auth_admin` and `revoke execute` from `authenticated, anon, public`.",
+      "WHEN the SQL text is scanned THE SYSTEM SHALL find the views `report_daily_payments`, `report_daily_items` and `report_daily_retiros`, each declared `with (security_invoker = true)`, and every view reading `comandas` filtering `voided_at is null`."
+    ],
+    "verify": [
+      "pnpm test tests/unit/cloud-sql.test.ts",
+      "pnpm typecheck",
+      "pnpm lint"
+    ],
+    "checkpoint": "nonna-13-cloud-schema",
+    "files": [
+      "supabase/migrations/0001_nonna_init.sql",
+      "src/shared/cloud.ts",
+      "tests/unit/cloud-sql.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T2",
+    "title": "Motor de sincronización con outbox",
+    "epic": "03-nube-y-entrega",
+    "dependencies": ["E2-T6", "E3-T1"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN a comanda is created, a retiro registered, a session closed or a comanda voided THE SYSTEM SHALL insert the corresponding `outbox` rows in the same transaction as the change.",
+      "WHEN `flushOnce` runs against the local fake Supabase server with valid device credentials THE SYSTEM SHALL upsert every pending row with `on_conflict=id` and `Prefer: resolution=merge-duplicates,return=minimal`, empty the outbox, and write `sync.lastSuccessAt`.",
+      "WHEN the same rows are flushed twice THE SYSTEM SHALL leave the fake server holding one row per `id` with the latest payload.",
+      "WHEN the fake server answers 503 THE SYSTEM SHALL keep every outbox row, increment `attempts`, store `last_error`, and set `next_attempt_at` to `now + backoffMs(attempts)`.",
+      "WHEN rows for several entities are pending THE SYSTEM SHALL send `cash_sessions` before `comandas`, `comandas` before `comanda_lines`, and `comanda_lines` before `retiros`.",
+      "WHEN the fake server answers 401 to an upsert THE SYSTEM SHALL request a new token once and retry, and no request SHALL carry the text `service_role`."
+    ],
+    "verify": [
+      "pnpm test tests/unit/sync.test.ts",
+      "pnpm test tests/unit/cash.test.ts",
+      "pnpm test tests/unit/comandas.test.ts",
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build"
+    ],
+    "checkpoint": "nonna-14-sync-engine",
+    "files": [
+      "src/main/services/sync.ts",
+      "src/main/services/cash.ts",
+      "src/main/services/comandas.ts",
+      "tests/helpers/fake-supabase.ts",
+      "tests/unit/sync.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T3",
+    "title": "Ajustes: nube, sincronización y copias",
+    "epic": "03-nube-y-entrega",
+    "dependencies": ["E2-T5", "E3-T2"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the user saves URL, clave pública, email and contraseña of the device account in Ajustes THE SYSTEM SHALL store the password only as `safeStorage`-encrypted bytes, so no `settings` value in the database file equals the plaintext password.",
+      "WHEN a comanda exists and the user presses `Sincronizar ahora` with the URL pointing at the local fake Supabase server THE SYSTEM SHALL deliver the comanda and its lines to the fake server and show `Última sincronización` with today's date in the header.",
+      "WHEN the fake server is stopped and the user sells THE SYSTEM SHALL save the comanda locally, show `Pendientes:` with a count above 0 in Ajustes, and show no error on Vender.",
+      "WHEN the user presses `Copiar ahora` under `Copias de seguridad` THE SYSTEM SHALL create today's `nonna-YYYY-MM-DD.db` inside `<data dir>/backups`.",
+      "WHEN cloud sync was never configured THE SYSTEM SHALL show `Última sincronización: nunca` in the header."
+    ],
+    "verify": [
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm build",
+      "pnpm test:e2e tests/e2e/desktop.settings.spec.ts"
+    ],
+    "checkpoint": "nonna-15-settings-ui",
+    "files": [
+      "src/shared/ipc.ts",
+      "src/main/ipc.ts",
+      "src/renderer/src/screens/SettingsScreen.tsx",
+      "src/renderer/src/App.tsx",
+      "tests/e2e/desktop.settings.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T4",
+    "title": "Datos y acceso del tablero web",
+    "epic": "03-nube-y-entrega",
+    "dependencies": ["E2-T4", "E3-T1"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `loadReport` runs over the mock source for today THE SYSTEM SHALL return a report whose `totalCents` equals the sum of `byPayment` totals and the sum of `items` totals, built with the same `buildReport` the desktop uses.",
+      "WHEN the mock source includes the voided comanda with item \"Plato anulado de prueba\" THE SYSTEM SHALL leave that item out of the report items.",
+      "WHEN `fetchAll` reads a fake paged source holding more rows than one 1000-row page THE SYSTEM SHALL return every row exactly once.",
+      "WHEN `resolveAccess` gets no session, a session whose role is `owner`, or one whose role is anything else THE SYSTEM SHALL return `signed-out`, `owner` or `denied` respectively.",
+      "WHEN `isStale` receives a last sync older than 24 hours or `null` THE SYSTEM SHALL return `true`, and `false` for one 1 hour old."
+    ],
+    "verify": [
+      "pnpm test tests/unit/web-data.test.ts",
+      "pnpm typecheck",
+      "pnpm lint"
+    ],
+    "checkpoint": "nonna-16-web-data",
+    "files": [
+      "web/src/data.ts",
+      "web/src/auth.ts",
+      "web/src/mock.ts",
+      "web/src/env.d.ts",
+      "tests/unit/web-data.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T5",
+    "title": "Interfaz del tablero web",
+    "epic": "03-nube-y-entrega",
+    "dependencies": ["E3-T4"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the mock build is served and `/` is opened at 390×844 THE SYSTEM SHALL show the heading `Ventas`, the day total, the three payment methods, `Retiros`, `Cierres de caja` and `Comandas`, with `scrollWidth` not greater than `clientWidth`.",
+      "WHEN the user switches to `Mes` and to `Año` THE SYSTEM SHALL show the total for that period.",
+      "WHEN `/?estado=sin-sesion` is opened THE SYSTEM SHALL show the button `Entrar con Google` and no sales data, and WHEN `/?estado=sin-acceso` is opened THE SYSTEM SHALL show `Esta cuenta no tiene acceso`.",
+      "WHEN `/?estado=desactualizado` is opened THE SYSTEM SHALL show the warning `Los datos pueden estar desactualizados` next to `Última sincronización`.",
+      "WHEN `pnpm web:build` runs THE SYSTEM SHALL write `dist-web/index.html` and the output SHALL not contain the mock marker `nonna-mock-session`."
+    ],
+    "verify": [
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm test:e2e:web tests/e2e/web.dashboard.spec.ts",
+      "pnpm web:build",
+      "test -f dist-web/index.html",
+      "status=0; grep -rq \"nonna-mock-session\" dist-web || status=$?; test \"$status\" -eq 1"
+    ],
+    "checkpoint": "nonna-17-web-ui",
+    "files": [
+      "web/src/main.tsx",
+      "web/src/App.tsx",
+      "tests/e2e/web.dashboard.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T6",
+    "title": "Instalador y guías",
+    "epic": "03-nube-y-entrega",
+    "dependencies": ["E3-T3", "E3-T5"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `pnpm dist` runs THE SYSTEM SHALL exit 0 and write `release/nonna-setup-1.0.0.exe`.",
+      "WHEN `./release/win-unpacked/Nonna.exe --smoke` runs after `pnpm dist` THE SYSTEM SHALL exit 0 and write `db=ok` and `ui=ok` on the `NONNA_SMOKE_OK` line of `.tmp/smoke/smoke.txt`.",
+      "WHEN `pnpm test` and `pnpm test:e2e` run on the final tree THE SYSTEM SHALL exit 0 with 0 failed tests.",
+      "WHEN `docs/instalacion.md` is scanned THE SYSTEM SHALL contain the lines `## Instalar`, `## Aviso de SmartScreen`, `## Configurar la nube`, `## Copias de seguridad` and `## Reinstalar una versión nueva`."
+    ],
+    "verify": [
+      "pnpm dist",
+      "test -f release/nonna-setup-1.0.0.exe",
+      "rm -f .tmp/smoke/smoke.txt",
+      "./release/win-unpacked/Nonna.exe --smoke",
+      "grep -q \"^NONNA_SMOKE_OK .*db=ok.*ui=ok\" .tmp/smoke/smoke.txt",
+      "pnpm test",
+      "pnpm test:e2e",
+      "grep -qx \"## Instalar\" docs/instalacion.md",
+      "grep -qx \"## Aviso de SmartScreen\" docs/instalacion.md",
+      "grep -qx \"## Configurar la nube\" docs/instalacion.md",
+      "grep -qx \"## Copias de seguridad\" docs/instalacion.md",
+      "grep -qx \"## Reinstalar una versión nueva\" docs/instalacion.md"
+    ],
+    "checkpoint": "nonna-18-installer",
+    "files": [
+      "docs/instalacion.md",
+      "docs/puesta-en-marcha.md"
+    ],
+    "status": "pending"
+  }
+]

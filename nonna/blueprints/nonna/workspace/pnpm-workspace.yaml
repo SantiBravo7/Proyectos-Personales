@@ -1,0 +1,13 @@
+# Ajustes de pnpm 12 (sin "packages": proyecto de un solo paquete).
+# allowBuilds: únicos paquetes con script de instalación aprobado (esbuild y workerd los traen
+# vite/drizzle-kit/wrangler). electron 45 y better-sqlite3 13 no tienen script de instalación.
+allowBuilds:
+  esbuild: true
+  workerd: true
+  # Lo trae electron-builder para instaladores Squirrel, que este proyecto no usa (usa NSIS).
+  # `false` deja su script sin ejecutar y evita ERR_PNPM_IGNORED_BUILDS.
+  electron-winstaller: false
+# Precaución (no verificada): layout plano para que electron-builder copie node_modules sin symlinks.
+nodeLinker: hoisted
+# Valor por defecto de pnpm 12, explícito: no instala versiones publicadas hace menos de 24 h.
+minimumReleaseAge: 1440

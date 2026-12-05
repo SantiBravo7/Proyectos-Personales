@@ -1,0 +1,88 @@
+/* Tokens de diseño de Nonna (blueprint §7). Única fuente de colores, tipografía y radios.
+   Lo importan src/renderer/src/styles.css (escritorio) y web/src/styles.css (tablero). */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --nn-background: #fffbf5;
+  --nn-surface: #ffffff;
+  --nn-border: #e7dccb;
+  --nn-fg: #2b2118;
+  --nn-fg-muted: #6b5d4f;
+  --nn-primary: #b4441b;
+  --nn-primary-fg: #ffffff;
+  --nn-destructive: #b42318;
+  --nn-success: #1f7a3f;
+  --nn-warning: #8a5a00;
+  --nn-focus: #b4441b;
+  color-scheme: light;
+}
+
+.dark {
+  --nn-background: #1a1612;
+  --nn-surface: #252019;
+  --nn-border: #3d352b;
+  --nn-fg: #f5eee4;
+  --nn-fg-muted: #b8ac9c;
+  --nn-primary: #e8743f;
+  --nn-primary-fg: #1a1612;
+  --nn-destructive: #f97066;
+  --nn-success: #4ade80;
+  --nn-warning: #fbbf24;
+  --nn-focus: #e8743f;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--nn-background);
+  --color-surface: var(--nn-surface);
+  --color-border: var(--nn-border);
+  --color-fg: var(--nn-fg);
+  --color-fg-muted: var(--nn-fg-muted);
+  --color-primary: var(--nn-primary);
+  --color-primary-fg: var(--nn-primary-fg);
+  --color-destructive: var(--nn-destructive);
+  --color-success: var(--nn-success);
+  --color-warning: var(--nn-warning);
+  --color-focus: var(--nn-focus);
+}
+
+@theme {
+  --font-sans:
+    "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --text-display: 2.5rem;
+  --text-display--line-height: 3rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.75rem;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.375rem;
+  --radius-control: 12px;
+  --radius-card: 16px;
+}
+
+html,
+body {
+  background-color: var(--nn-background);
+  color: var(--nn-fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--nn-focus);
+  outline-offset: 2px;
+}
+
+/* Regla sin @layer: gana sobre las utilidades de Tailwind (que viven en @layer) sin !important. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms;
+    animation-duration: 0ms;
+  }
+}

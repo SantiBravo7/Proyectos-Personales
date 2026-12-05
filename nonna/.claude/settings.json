@@ -1,0 +1,52 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git rev-parse:*)",
+      "Bash(test:*)",
+      "Bash(cp -R blueprints/nonna/workspace/. ./)",
+      "Bash(touch .workspace-applied)",
+      "Bash(node -v)",
+      "Bash(pnpm -v)",
+      "Bash(pnpm install)",
+      "Bash(pnpm install --frozen-lockfile)",
+      "Bash(pnpm exec biome check --write .)",
+      "Bash(pnpm exec playwright install chromium)",
+      "Bash(pnpm exec install-electron)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm format)",
+      "Bash(pnpm test)",
+      "Bash(pnpm test:*)",
+      "Bash(pnpm build)",
+      "Bash(pnpm smoke)",
+      "Bash(pnpm pack:dir)",
+      "Bash(pnpm dist)",
+      "Bash(pnpm db:generate)",
+      "Bash(pnpm web:build)",
+      "Bash(pnpm web:build:mock)",
+      "Bash(rm -f .tmp/smoke/smoke.txt)",
+      "Bash(./release/win-unpacked/Nonna.exe --smoke)",
+      "Bash(git add -- .)",
+      "Bash(git checkout nonna-*)",
+      "Bash(git commit:*)",
+      "Bash(git tag:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git check-ignore:*)",
+      "Bash(git rev-list:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push:*)",
+      "Bash(git add -A:*)",
+      "Bash(git init:*)",
+      "Bash(pnpm deploy:web)",
+      "Bash(pnpm exec wrangler:*)",
+      "Bash(pnpm dlx:*)",
+      "Bash(npx:*)"
+    ]
+  }
+}
