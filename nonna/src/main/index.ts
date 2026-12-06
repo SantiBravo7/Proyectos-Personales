@@ -78,7 +78,7 @@ async function runSmoke(): Promise<void> {
     const row = handle.sqlite.prepare("select count(*) as n from menu_items").get() as {
       n: number;
     };
-    registerIpc({ db: handle.db, version: app.getVersion() });
+    registerIpc({ db: handle.db, sqlite: handle.sqlite, version: app.getVersion() });
     if (!(await checkUi())) {
       throw new Error("window.nonna.invoke('app:version') no devolvió ok");
     }
@@ -131,9 +131,9 @@ if (!gotLock) {
       void runSmoke();
       return;
     }
-    const { db, close } = openDatabase(databaseFile(), migrationsFolder());
+    const { db, sqlite, close } = openDatabase(databaseFile(), migrationsFolder());
     app.on("will-quit", close);
-    registerIpc({ db, version: app.getVersion() });
+    registerIpc({ db, sqlite, version: app.getVersion() });
     createWindow();
   });
   app.on("window-all-closed", () => app.quit());

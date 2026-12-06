@@ -111,6 +111,13 @@ export type ComandaQuery = {
   offset: number;
 };
 
+export type BackupStatus = {
+  dir: string;
+  latestFile: string | null;
+  latestAt: string | null;
+  count: number;
+};
+
 export type IpcContract = {
   "app:version": { input: null; output: { version: string } };
   "menu:list": { input: { includeInactive: boolean }; output: MenuItem[] };
@@ -137,6 +144,9 @@ export type IpcContract = {
   "comanda:get": { input: { id: string }; output: Comanda };
   "comanda:void": { input: { id: string; reason: string | null }; output: Comanda };
   "report:get": { input: { period: ReportPeriod; key: string }; output: Report };
+  "backup:status": { input: null; output: BackupStatus };
+  "backup:run": { input: null; output: BackupStatus };
+  "backup:openFolder": { input: null; output: { opened: boolean } };
 };
 
 export type IpcChannel = keyof IpcContract;
@@ -161,6 +171,9 @@ export const IPC_CHANNELS = [
   "comanda:get",
   "comanda:void",
   "report:get",
+  "backup:status",
+  "backup:run",
+  "backup:openFolder",
 ] as const satisfies readonly IpcChannel[];
 
 type MissingChannels = Exclude<IpcChannel, (typeof IPC_CHANNELS)[number]>;

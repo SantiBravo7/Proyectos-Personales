@@ -369,7 +369,7 @@
       "src/main/ipc.ts",
       "tests/unit/backup.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T1",
