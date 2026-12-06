@@ -11,6 +11,7 @@ import {
 } from "../../shared/ipc.ts";
 import type { Db } from "../db/client.ts";
 import { cashSessions, comandaLines, comandas, menuItems } from "../db/schema.ts";
+import { enqueue } from "./sync.ts";
 
 // Comandas: nunca se borran, se anulan. Cada línea guarda nombre y precio del momento.
 
@@ -153,7 +154,8 @@ export function createComanda(db: Db, input: unknown, now: Date): Result<Comanda
       .where(eq(comandas.sessionId, session.id))
       .get();
     const timestamp = now.toISOString();
-    tx.insert(comandas)
+    const comandaRow = tx
+      .insert(comandas)
       .values({
         id,
         sessionId: session.id,
@@ -166,8 +168,11 @@ export function createComanda(db: Db, input: unknown, now: Date): Result<Comanda
         ),
         updatedAt: timestamp,
       })
-      .run();
+      .returning()
+      .get();
     tx.insert(comandaLines).values(rows).run();
+    enqueue(tx, "comandas", comandaRow);
+    for (const row of rows) enqueue(tx, "comanda_lines", row);
     const created = findComanda(tx, id);
     if (!created) throw new Error("La comanda recién creada no se pudo leer");
     return ok(created);
@@ -196,10 +201,13 @@ export function voidComanda(db: Db, input: unknown, now: Date): Result<Comanda> 
     }
     const timestamp = now.toISOString();
     const voidReason = reason || null;
-    tx.update(comandas)
+    const voided = tx
+      .update(comandas)
       .set({ voidedAt: timestamp, voidReason, updatedAt: timestamp })
       .where(eq(comandas.id, id))
-      .run();
+      .returning()
+      .get();
+    enqueue(tx, "comandas", voided);
     return ok({ ...current, voidedAt: timestamp, voidReason });
   });
 }

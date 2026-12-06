@@ -427,7 +427,7 @@
       "tests/helpers/fake-supabase.ts",
       "tests/unit/sync.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T3",
