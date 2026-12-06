@@ -395,7 +395,7 @@
       "src/shared/cloud.ts",
       "tests/unit/cloud-sql.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T2",
