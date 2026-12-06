@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CashScreen } from "./screens/CashScreen.tsx";
 import { MenuScreen } from "./screens/MenuScreen.tsx";
 
 const SECTIONS = ["Vender", "Caja", "Historial", "Informes", "Menú", "Ajustes"] as const;
@@ -54,6 +55,8 @@ export function App() {
         ) : null}
         {section === "Menú" ? (
           <MenuScreen />
+        ) : section === "Caja" ? (
+          <CashScreen />
         ) : (
           <>
             <h2 className="text-title font-semibold">{section}</h2>
