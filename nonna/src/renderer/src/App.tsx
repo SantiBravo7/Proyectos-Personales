@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { isClockBehind } from "../../shared/dates.ts";
 import { CashScreen } from "./screens/CashScreen.tsx";
 import { HistoryScreen } from "./screens/HistoryScreen.tsx";
+import { ReportsScreen } from "./screens/ReportsScreen.tsx";
 import { MenuScreen } from "./screens/MenuScreen.tsx";
 import { SellScreen } from "./screens/SellScreen.tsx";
 
@@ -11,6 +13,36 @@ export function App() {
   const [section, setSection] = useState<Section>("Vender");
   const [version, setVersion] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [clockBehind, setClockBehind] = useState(false);
+
+  function toggleTheme() {
+    const next = !dark;
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("nonna.theme", next ? "dark" : "light");
+    setDark(next);
+  }
+
+  // Revisa el reloj contra la comanda más reciente cada vez que se cambia de sección.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: section es el disparador
+  useEffect(() => {
+    void window.nonna
+      .invoke("comanda:list", {
+        fromDate: null,
+        toDate: null,
+        query: "",
+        paymentMethod: null,
+        includeVoided: true,
+        limit: 1,
+        offset: 0,
+      })
+      .then((result) => {
+        if (result.ok) {
+          setClockBehind(isClockBehind(new Date(), result.data.items[0]?.createdAt ?? null));
+        }
+      });
+  }, [section]);
 
   useEffect(() => {
     void window.nonna.invoke("app:version", null).then((result) => {
@@ -48,11 +80,24 @@ export function App() {
             </button>
           ))}
         </nav>
+        <button
+          type="button"
+          aria-pressed={dark}
+          onClick={toggleTheme}
+          className="ml-auto min-h-12 rounded-control border border-border bg-surface px-4 text-body font-semibold text-fg"
+        >
+          {dark ? "Modo claro" : "Modo oscuro"}
+        </button>
       </header>
       <main className="mx-auto max-w-6xl p-6">
         {error ? (
           <p role="alert" className="text-body text-destructive">
             {error}
+          </p>
+        ) : null}
+        {clockBehind ? (
+          <p role="alert" className="mb-4 text-body font-semibold text-warning">
+            La fecha u hora del equipo parece atrasada
           </p>
         ) : null}
         {section === "Vender" ? (
@@ -63,6 +108,8 @@ export function App() {
           <CashScreen />
         ) : section === "Historial" ? (
           <HistoryScreen />
+        ) : section === "Informes" ? (
+          <ReportsScreen />
         ) : (
           <>
             <h2 className="text-title font-semibold">{section}</h2>

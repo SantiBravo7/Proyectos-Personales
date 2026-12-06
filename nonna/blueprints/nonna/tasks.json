@@ -339,7 +339,7 @@
       "tests/e2e/desktop.reports.spec.ts",
       "tests/e2e/desktop.theme.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T6",
