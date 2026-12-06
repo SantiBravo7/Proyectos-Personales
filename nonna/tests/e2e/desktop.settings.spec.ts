@@ -64,7 +64,7 @@ test("guarda la contraseña cifrada y sincroniza una comanda", async ({ app, pag
   await page.getByRole("button", { name: "Sincronizar ahora" }).click();
 
   await expect.poll(() => fake?.rows("comandas").length).toBe(1);
-  expect(fake.rows("comanda_lines")).toHaveLength(1);
+  await expect.poll(() => fake?.rows("comanda_lines").length).toBe(1);
   await expect(page.getByTestId("last-sync")).toContainText(today().dmy);
   await expect(page.getByText("Pendientes: 0")).toBeVisible();
 
