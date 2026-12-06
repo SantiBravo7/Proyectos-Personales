@@ -1,5 +1,7 @@
 // Contrato IPC entre renderer y main. Única fuente de canales, tipos y códigos de error.
 
+import type { Report, ReportPeriod } from "./reports.ts";
+
 export const PAYMENT_METHODS = ["efectivo", "transferencia", "tarjeta"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
@@ -134,6 +136,7 @@ export type IpcContract = {
   "comanda:list": { input: ComandaQuery; output: { items: Comanda[]; total: number } };
   "comanda:get": { input: { id: string }; output: Comanda };
   "comanda:void": { input: { id: string; reason: string | null }; output: Comanda };
+  "report:get": { input: { period: ReportPeriod; key: string }; output: Report };
 };
 
 export type IpcChannel = keyof IpcContract;
@@ -157,6 +160,7 @@ export const IPC_CHANNELS = [
   "comanda:list",
   "comanda:get",
   "comanda:void",
+  "report:get",
 ] as const satisfies readonly IpcChannel[];
 
 type MissingChannels = Exclude<IpcChannel, (typeof IPC_CHANNELS)[number]>;

@@ -310,7 +310,7 @@
       "src/main/ipc.ts",
       "tests/unit/reports.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T5",
