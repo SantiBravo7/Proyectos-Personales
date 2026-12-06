@@ -41,6 +41,36 @@ export type MenuItem = {
   updatedAt: string;
 };
 
+export type CashSession = {
+  id: string;
+  businessDate: string;
+  openedAt: string;
+  openingCents: number;
+  closedAt: string | null;
+  cashSalesCents: number | null;
+  retirosCents: number | null;
+  expectedCents: number | null;
+  countedCents: number | null;
+  differenceCents: number | null;
+};
+
+export type SessionSummary = {
+  session: CashSession;
+  byPayment: Record<PaymentMethod, number>;
+  retirosCents: number;
+  expectedCashCents: number;
+  comandasCount: number;
+};
+
+export type Retiro = {
+  id: string;
+  sessionId: string;
+  businessDate: string;
+  createdAt: string;
+  amountCents: number;
+  reason: string;
+};
+
 export type IpcContract = {
   "app:version": { input: null; output: { version: string } };
   "menu:list": { input: { includeInactive: boolean }; output: MenuItem[] };
@@ -50,6 +80,12 @@ export type IpcContract = {
     output: MenuItem;
   };
   "menu:setActive": { input: { id: string; active: boolean }; output: MenuItem };
+  "session:current": { input: null; output: SessionSummary | null };
+  "session:open": { input: { openingCents: number }; output: SessionSummary };
+  "session:close": { input: { countedCents: number }; output: CashSession };
+  "session:list": { input: { limit: number }; output: CashSession[] };
+  "retiro:create": { input: { amountCents: number; reason: string }; output: Retiro };
+  "retiro:list": { input: { sessionId: string }; output: Retiro[] };
 };
 
 export type IpcChannel = keyof IpcContract;
@@ -63,6 +99,12 @@ export const IPC_CHANNELS = [
   "menu:create",
   "menu:update",
   "menu:setActive",
+  "session:current",
+  "session:open",
+  "session:close",
+  "session:list",
+  "retiro:create",
+  "retiro:list",
 ] as const satisfies readonly IpcChannel[];
 
 type MissingChannels = Exclude<IpcChannel, (typeof IPC_CHANNELS)[number]>;

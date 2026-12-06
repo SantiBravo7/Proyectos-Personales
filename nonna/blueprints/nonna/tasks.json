@@ -169,7 +169,7 @@
       "src/main/ipc.ts",
       "tests/unit/cash.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T6",

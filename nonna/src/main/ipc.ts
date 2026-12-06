@@ -1,6 +1,14 @@
 import { ipcMain } from "electron";
 import { fail, IPC_CHANNELS, type IpcHandlers, ok } from "../shared/ipc.ts";
 import type { Db } from "./db/client.ts";
+import {
+  closeSession,
+  createRetiro,
+  getCurrentSession,
+  listRetiros,
+  listSessions,
+  openSession,
+} from "./services/cash.ts";
 import { createMenuItem, listMenu, setMenuItemActive, updateMenuItem } from "./services/menu.ts";
 
 export function registerIpc({ db, version }: { db: Db; version: string }): void {
@@ -10,6 +18,12 @@ export function registerIpc({ db, version }: { db: Db; version: string }): void 
     "menu:create": (input) => createMenuItem(db, input, new Date()),
     "menu:update": (input) => updateMenuItem(db, input, new Date()),
     "menu:setActive": (input) => setMenuItemActive(db, input, new Date()),
+    "session:current": () => getCurrentSession(db),
+    "session:open": (input) => openSession(db, input, new Date()),
+    "session:close": (input) => closeSession(db, input, new Date()),
+    "session:list": (input) => listSessions(db, input),
+    "retiro:create": (input) => createRetiro(db, input, new Date()),
+    "retiro:list": (input) => listRetiros(db, input),
   };
 
   for (const channel of IPC_CHANNELS) {
