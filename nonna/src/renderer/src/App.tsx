@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import { isClockBehind } from "../../shared/dates.ts";
+import { useCallback, useEffect, useState } from "react";
+import { formatDateTime, isClockBehind } from "../../shared/dates.ts";
 import { CashScreen } from "./screens/CashScreen.tsx";
 import { HistoryScreen } from "./screens/HistoryScreen.tsx";
+import { SettingsScreen } from "./screens/SettingsScreen.tsx";
 import { ReportsScreen } from "./screens/ReportsScreen.tsx";
 import { MenuScreen } from "./screens/MenuScreen.tsx";
 import { SellScreen } from "./screens/SellScreen.tsx";
@@ -16,6 +17,18 @@ export function App() {
 
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
   const [clockBehind, setClockBehind] = useState(false);
+  const [lastSync, setLastSync] = useState<string | null>(null);
+
+  const refreshSync = useCallback(async () => {
+    const result = await window.nonna.invoke("sync:status", null);
+    if (result.ok) setLastSync(result.data.lastSuccessAt);
+  }, []);
+
+  useEffect(() => {
+    void refreshSync();
+    const timer = setInterval(() => void refreshSync(), 30_000);
+    return () => clearInterval(timer);
+  }, [refreshSync]);
 
   function toggleTheme() {
     const next = !dark;
@@ -62,6 +75,9 @@ export function App() {
           <p className="text-small text-fg-muted" data-testid="app-version">
             {version ? `Versión ${version}` : "Cargando…"}
           </p>
+          <p className="text-small text-fg-muted" data-testid="last-sync">
+            Última sincronización: {lastSync ? formatDateTime(lastSync) : "nunca"}
+          </p>
         </div>
         <nav aria-label="Secciones" className="flex flex-wrap gap-2">
           {SECTIONS.map((name) => (
@@ -80,14 +96,16 @@ export function App() {
             </button>
           ))}
         </nav>
-        <button
-          type="button"
-          aria-pressed={dark}
-          onClick={toggleTheme}
-          className="ml-auto min-h-12 rounded-control border border-border bg-surface px-4 text-body font-semibold text-fg"
-        >
-          {dark ? "Modo claro" : "Modo oscuro"}
-        </button>
+        {section === "Ajustes" ? null : (
+          <button
+            type="button"
+            aria-pressed={dark}
+            onClick={toggleTheme}
+            className="ml-auto min-h-12 rounded-control border border-border bg-surface px-4 text-body font-semibold text-fg"
+          >
+            {dark ? "Modo claro" : "Modo oscuro"}
+          </button>
+        )}
       </header>
       <main className="mx-auto max-w-6xl p-6">
         {error ? (
@@ -110,6 +128,8 @@ export function App() {
           <HistoryScreen />
         ) : section === "Informes" ? (
           <ReportsScreen />
+        ) : section === "Ajustes" ? (
+          <SettingsScreen dark={dark} onToggleTheme={toggleTheme} onSyncChanged={refreshSync} />
         ) : (
           <>
             <h2 className="text-title font-semibold">{section}</h2>

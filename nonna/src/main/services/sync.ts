@@ -1,4 +1,5 @@
 import { asc, count, eq, inArray, isNull, lte, min, or } from "drizzle-orm";
+import type { SyncStatus } from "../../shared/ipc.ts";
 import { CLOUD_TABLES, type CloudTable, toCloudRow } from "../../shared/cloud.ts";
 import type { Db } from "../db/client.ts";
 import { outbox, settings } from "../db/schema.ts";
@@ -28,15 +29,6 @@ export class SyncHttpError extends Error {
 
 export type SyncTransport = {
   upsert(table: string, rows: object[], conflictKey: string): Promise<void>;
-};
-
-export type SyncStatus = {
-  configured: boolean;
-  online: boolean;
-  pendingCount: number;
-  lastSuccessAt: string | null;
-  lastError: string | null;
-  nextAttemptAt: string | null;
 };
 
 // --- settings ----------------------------------------------------------------------------------
