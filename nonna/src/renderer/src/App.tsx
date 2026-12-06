@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CashScreen } from "./screens/CashScreen.tsx";
 import { MenuScreen } from "./screens/MenuScreen.tsx";
+import { SellScreen } from "./screens/SellScreen.tsx";
 
 const SECTIONS = ["Vender", "Caja", "Historial", "Informes", "Menú", "Ajustes"] as const;
 type Section = (typeof SECTIONS)[number];
@@ -47,13 +48,15 @@ export function App() {
           ))}
         </nav>
       </header>
-      <main className="mx-auto max-w-4xl p-6">
+      <main className="mx-auto max-w-6xl p-6">
         {error ? (
           <p role="alert" className="text-body text-destructive">
             {error}
           </p>
         ) : null}
-        {section === "Menú" ? (
+        {section === "Vender" ? (
+          <SellScreen onGoToCash={() => setSection("Caja")} />
+        ) : section === "Menú" ? (
           <MenuScreen />
         ) : section === "Caja" ? (
           <CashScreen />
