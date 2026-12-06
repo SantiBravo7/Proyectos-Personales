@@ -2,6 +2,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, ipcMain } from "electron";
+import { type DbHandle, openDatabase } from "./db/client.ts";
 import { fail, IPC_CHANNELS, type IpcHandlers, ok } from "../shared/ipc.ts";
 
 const isSmoke = process.argv.includes("--smoke");
@@ -71,20 +72,40 @@ function writeSmokeFail(file: string, error: unknown): void {
   }
 }
 
+// Migraciones: en la app empaquetada están en resources/drizzle (extraResources); en desarrollo
+// y en `pnpm smoke`, en <raíz>/drizzle.
+export function migrationsFolder(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, "drizzle")
+    : join(app.getAppPath(), "drizzle");
+}
+
+export function databaseFile(): string {
+  return join(app.getPath("userData"), "nonna.db");
+}
+
 // Modo smoke: prueba que el ejecutable arranca, que el preload expone window.nonna y que el
 // IPC responde. Escribe en .tmp/smoke/smoke.txt (relativo al directorio actual) y sale.
 async function runSmoke(): Promise<void> {
   const file = join(smokeDir, "smoke.txt");
+  let handle: DbHandle | null = null;
   try {
     mkdirSync(smokeDir, { recursive: true });
     writeFileSync(file, "STARTED\n");
+    handle = openDatabase(join(smokeDir, "smoke.db"), migrationsFolder());
+    const row = handle.sqlite.prepare("select count(*) as n from menu_items").get() as {
+      n: number;
+    };
     registerIpc();
     if (!(await checkUi())) {
       throw new Error("window.nonna.invoke('app:version') no devolvió ok");
     }
-    appendFileSync(file, `NONNA_SMOKE_OK version=${app.getVersion()} db=skipped ui=ok\n`);
+    appendFileSync(file, `NONNA_SMOKE_OK version=${app.getVersion()} db=ok items=${row.n} ui=ok\n`);
+    handle.close();
+    handle = null;
     app.exit(0);
   } catch (error) {
+    handle?.close();
     writeSmokeFail(file, error);
     app.exit(1);
   }

@@ -76,7 +76,7 @@
       "src/main/index.ts",
       "tests/unit/db.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T3",
