@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CashScreen } from "./screens/CashScreen.tsx";
+import { HistoryScreen } from "./screens/HistoryScreen.tsx";
 import { MenuScreen } from "./screens/MenuScreen.tsx";
 import { SellScreen } from "./screens/SellScreen.tsx";
 
@@ -60,6 +61,8 @@ export function App() {
           <MenuScreen />
         ) : section === "Caja" ? (
           <CashScreen />
+        ) : section === "Historial" ? (
+          <HistoryScreen />
         ) : (
           <>
             <h2 className="text-title font-semibold">{section}</h2>

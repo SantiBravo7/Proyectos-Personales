@@ -280,7 +280,7 @@
       "src/renderer/src/App.tsx",
       "tests/e2e/desktop.history.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T4",
