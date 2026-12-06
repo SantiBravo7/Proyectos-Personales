@@ -139,7 +139,7 @@
       "tests/unit/money.test.ts",
       "tests/e2e/desktop.menu.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T5",
