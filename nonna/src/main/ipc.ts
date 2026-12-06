@@ -9,6 +9,7 @@ import {
   listSessions,
   openSession,
 } from "./services/cash.ts";
+import { createComanda, getComanda, listComandas, voidComanda } from "./services/comandas.ts";
 import { createMenuItem, listMenu, setMenuItemActive, updateMenuItem } from "./services/menu.ts";
 
 export function registerIpc({ db, version }: { db: Db; version: string }): void {
@@ -24,6 +25,10 @@ export function registerIpc({ db, version }: { db: Db; version: string }): void 
     "session:list": (input) => listSessions(db, input),
     "retiro:create": (input) => createRetiro(db, input, new Date()),
     "retiro:list": (input) => listRetiros(db, input),
+    "comanda:create": (input) => createComanda(db, input, new Date()),
+    "comanda:list": (input) => listComandas(db, input),
+    "comanda:get": (input) => getComanda(db, input),
+    "comanda:void": (input) => voidComanda(db, input, new Date()),
   };
 
   for (const channel of IPC_CHANNELS) {

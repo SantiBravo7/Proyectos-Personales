@@ -71,6 +71,44 @@ export type Retiro = {
   reason: string;
 };
 
+export type ComandaLine = {
+  id: string;
+  position: number;
+  itemId: string;
+  itemKind: "dish" | "drink";
+  itemName: string;
+  itemUnitCents: number;
+  garnishId: string | null;
+  garnishName: string | null;
+  garnishUnitCents: number;
+  quantity: number;
+  lineTotalCents: number;
+};
+
+export type Comanda = {
+  id: string;
+  sessionId: string;
+  number: number;
+  businessDate: string;
+  createdAt: string;
+  paymentMethod: PaymentMethod;
+  totalCents: number;
+  voidedAt: string | null;
+  voidReason: string | null;
+  sessionClosed: boolean;
+  lines: ComandaLine[];
+};
+
+export type ComandaQuery = {
+  fromDate: string | null;
+  toDate: string | null;
+  query: string;
+  paymentMethod: PaymentMethod | null;
+  includeVoided: boolean;
+  limit: number;
+  offset: number;
+};
+
 export type IpcContract = {
   "app:version": { input: null; output: { version: string } };
   "menu:list": { input: { includeInactive: boolean }; output: MenuItem[] };
@@ -86,6 +124,16 @@ export type IpcContract = {
   "session:list": { input: { limit: number }; output: CashSession[] };
   "retiro:create": { input: { amountCents: number; reason: string }; output: Retiro };
   "retiro:list": { input: { sessionId: string }; output: Retiro[] };
+  "comanda:create": {
+    input: {
+      paymentMethod: PaymentMethod;
+      lines: { itemId: string; garnishId: string | null; quantity: number }[];
+    };
+    output: Comanda;
+  };
+  "comanda:list": { input: ComandaQuery; output: { items: Comanda[]; total: number } };
+  "comanda:get": { input: { id: string }; output: Comanda };
+  "comanda:void": { input: { id: string; reason: string | null }; output: Comanda };
 };
 
 export type IpcChannel = keyof IpcContract;
@@ -105,6 +153,10 @@ export const IPC_CHANNELS = [
   "session:list",
   "retiro:create",
   "retiro:list",
+  "comanda:create",
+  "comanda:list",
+  "comanda:get",
+  "comanda:void",
 ] as const satisfies readonly IpcChannel[];
 
 type MissingChannels = Exclude<IpcChannel, (typeof IPC_CHANNELS)[number]>;
