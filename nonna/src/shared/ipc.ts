@@ -30,8 +30,26 @@ export function fail(code: ErrorCode, message: string): Result<never> {
   return { ok: false, error: { code, message } };
 }
 
+export type MenuItem = {
+  id: string;
+  kind: MenuKind;
+  name: string;
+  priceCents: number;
+  active: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type IpcContract = {
   "app:version": { input: null; output: { version: string } };
+  "menu:list": { input: { includeInactive: boolean }; output: MenuItem[] };
+  "menu:create": { input: { kind: MenuKind; name: string; priceCents: number }; output: MenuItem };
+  "menu:update": {
+    input: { id: string; name: string; priceCents: number; sortOrder: number };
+    output: MenuItem;
+  };
+  "menu:setActive": { input: { id: string; active: boolean }; output: MenuItem };
 };
 
 export type IpcChannel = keyof IpcContract;
@@ -39,7 +57,13 @@ export type IpcInput<C extends IpcChannel> = IpcContract[C]["input"];
 export type IpcOutput<C extends IpcChannel> = IpcContract[C]["output"];
 
 // Agregar cada canal nuevo acá Y en IpcContract. Si falta en esta lista, ALL_CHANNELS_LISTED no compila.
-export const IPC_CHANNELS = ["app:version"] as const satisfies readonly IpcChannel[];
+export const IPC_CHANNELS = [
+  "app:version",
+  "menu:list",
+  "menu:create",
+  "menu:update",
+  "menu:setActive",
+] as const satisfies readonly IpcChannel[];
 
 type MissingChannels = Exclude<IpcChannel, (typeof IPC_CHANNELS)[number]>;
 export const ALL_CHANNELS_LISTED: [MissingChannels] extends [never] ? true : false = true;

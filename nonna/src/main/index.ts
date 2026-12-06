@@ -1,9 +1,9 @@
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow } from "electron";
 import { type DbHandle, openDatabase } from "./db/client.ts";
-import { fail, IPC_CHANNELS, type IpcHandlers, ok } from "../shared/ipc.ts";
+import { registerIpc } from "./ipc.ts";
 
 const isSmoke = process.argv.includes("--smoke");
 const smokeDir = join(process.cwd(), ".tmp", "smoke");
@@ -15,24 +15,6 @@ if (dataDir) {
   app.setPath("userData", dataDir);
 } else if (isSmoke) {
   app.setPath("userData", join(smokeDir, "userData"));
-}
-
-const handlers: IpcHandlers = {
-  "app:version": () => ok({ version: app.getVersion() }),
-};
-
-function registerIpc(): void {
-  for (const channel of IPC_CHANNELS) {
-    const handler = handlers[channel];
-    ipcMain.handle(channel, async (_event, input: unknown) => {
-      try {
-        return await handler(input);
-      } catch (error) {
-        console.error(`[ipc] ${channel}`, error);
-        return fail("INTERNAL", "Error inesperado");
-      }
-    });
-  }
 }
 
 // Mismas webPreferences para la ventana real y para la ventana oculta del smoke.
@@ -96,7 +78,7 @@ async function runSmoke(): Promise<void> {
     const row = handle.sqlite.prepare("select count(*) as n from menu_items").get() as {
       n: number;
     };
-    registerIpc();
+    registerIpc({ db: handle.db, version: app.getVersion() });
     if (!(await checkUi())) {
       throw new Error("window.nonna.invoke('app:version') no devolvió ok");
     }
@@ -149,7 +131,9 @@ if (!gotLock) {
       void runSmoke();
       return;
     }
-    registerIpc();
+    const { db, close } = openDatabase(databaseFile(), migrationsFolder());
+    app.on("will-quit", close);
+    registerIpc({ db, version: app.getVersion() });
     createWindow();
   });
   app.on("window-all-closed", () => app.quit());
