@@ -11,6 +11,7 @@ Checklist para dejar Nonna funcionando con la nube. Los textos entre `<…>` los
 
 - [ ] Crear el proyecto en la región `sa-east-1`.
 - [ ] En SQL Editor, pegar y ejecutar `supabase/migrations/0001_nonna_init.sql`.
+- [ ] Después, pegar y ejecutar `supabase/migrations/0002_nonna_grants.sql` (permisos de la API).
 - [ ] Ejecutar, con los emails reales en minúscula:
   `insert into public.allowed_identities (email, role) values ('<email Google del dueño>', 'owner'), ('<email de la cuenta técnica>', 'device');`
 - [ ] Authentication › Hooks: habilitar *Before User Created* (Postgres, `public.hook_before_user_created`).

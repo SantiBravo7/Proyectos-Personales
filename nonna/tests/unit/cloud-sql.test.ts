@@ -136,3 +136,22 @@ describe("esquema de nube", () => {
     }
   });
 });
+
+describe("permisos de la API (0002)", () => {
+  const grants = readFileSync("supabase/migrations/0002_nonna_grants.sql", "utf8")
+    .replace(/--.*$/gm, "")
+    .toLowerCase();
+  const initial = readFileSync("supabase/migrations/0001_nonna_init.sql", "utf8").toLowerCase();
+
+  it("da acceso a cada tabla y vista que crea 0001, salvo la lista de autorizados", () => {
+    const created = [...initial.matchAll(/create (?:table|view) public\.(\w+)/g)].map((m) => m[1]);
+    for (const name of created) {
+      if (name === "allowed_identities") expect(grants).not.toContain(name);
+      else expect(grants).toContain(`public.${name}`);
+    }
+  });
+
+  it("nunca da delete ni nada a anon", () => {
+    expect(grants).not.toMatch(/\b(delete|truncate|anon|all)\b/);
+  });
+});

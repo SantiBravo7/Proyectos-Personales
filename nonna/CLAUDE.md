@@ -55,7 +55,7 @@ misma transacción se encola el cambio en `outbox`; `src/main/services/sync.ts` 
 |---|---|
 | Contrato IPC (canales, tipos, errores) | `src/shared/ipc.ts` — `IpcContract`, `IPC_CHANNELS`, `Result<T>` |
 | Esquema local | `src/main/db/schema.ts` → `pnpm db:generate` → `drizzle/` |
-| Esquema nube + RLS | `supabase/migrations/0001_nonna_init.sql` |
+| Esquema nube + RLS | `supabase/migrations/` (`0001` esquema y RLS, `0002` permisos de la API) |
 | Fila local → fila nube | `src/shared/cloud.ts` |
 | Totales e informes | `src/shared/reports.ts` (`buildReport`, lo usan escritorio y web) |
 | Dinero | `src/shared/money.ts` — centavos enteros; `formatCents`, `parsePesos` |
