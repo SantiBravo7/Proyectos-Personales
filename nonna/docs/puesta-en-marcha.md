@@ -42,6 +42,12 @@ Checklist para dejar Nonna funcionando con la nube. Los textos entre `<…>` los
 - [ ] Internet por wifi, o anclaje USB desde el celular.
 - [ ] Instalar con `docs/instalacion.md`.
 
+## Accesibilidad (a mano)
+
+- [ ] Vender, abrir caja, cerrar caja y anular una comanda usando solo el teclado.
+- [ ] Hacer una pasada con Narrador (`Windows + Ctrl + Enter`) por la pantalla `Vender`.
+- [ ] Abrir el tablero web a 200 % de zoom en 320 px de ancho: no debe haber scroll horizontal.
+
 ## Si el proyecto está pausado
 
 Supabase pausa los proyectos gratuitos sin uso. Entrar al Dashboard y tocar *Restore*. Las ventas pendientes se suben solas después.
