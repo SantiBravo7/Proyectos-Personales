@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { formatDateTime, isClockBehind } from "../../shared/dates.ts";
+import { useEffect, useState } from "react";
+import { isClockBehind } from "../../shared/dates.ts";
 import { CashScreen } from "./screens/CashScreen.tsx";
 import { HistoryScreen } from "./screens/HistoryScreen.tsx";
 import { SettingsScreen } from "./screens/SettingsScreen.tsx";
@@ -17,18 +17,6 @@ export function App() {
 
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
   const [clockBehind, setClockBehind] = useState(false);
-  const [lastSync, setLastSync] = useState<string | null>(null);
-
-  const refreshSync = useCallback(async () => {
-    const result = await window.nonna.invoke("sync:status", null);
-    if (result.ok) setLastSync(result.data.lastSuccessAt);
-  }, []);
-
-  useEffect(() => {
-    void refreshSync();
-    const timer = setInterval(() => void refreshSync(), 30_000);
-    return () => clearInterval(timer);
-  }, [refreshSync]);
 
   function toggleTheme() {
     const next = !dark;
@@ -74,9 +62,6 @@ export function App() {
           <h1 className="text-title font-semibold">Nonna</h1>
           <p className="text-small text-fg-muted" data-testid="app-version">
             {version ? `Versión ${version}` : "Cargando…"}
-          </p>
-          <p className="text-small text-fg-muted" data-testid="last-sync">
-            Última sincronización: {lastSync ? formatDateTime(lastSync) : "nunca"}
           </p>
         </div>
         <nav aria-label="Secciones" className="flex flex-wrap gap-2">
@@ -129,7 +114,7 @@ export function App() {
         ) : section === "Informes" ? (
           <ReportsScreen />
         ) : section === "Ajustes" ? (
-          <SettingsScreen dark={dark} onToggleTheme={toggleTheme} onSyncChanged={refreshSync} />
+          <SettingsScreen dark={dark} onToggleTheme={toggleTheme} />
         ) : (
           <>
             <h2 className="text-title font-semibold">{section}</h2>

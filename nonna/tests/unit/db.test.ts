@@ -61,14 +61,18 @@ describe("base local", () => {
     const file = join(dir, "nonna.db");
     try {
       const first = openDatabase(file, "drizzle");
-      first.sqlite.prepare("insert into settings (key, value) values ('device.id', 'abc')").run();
+      first.sqlite
+        .prepare(
+          "insert into menu_items (id, kind, name, name_key, price_cents, created_at, updated_at) values ('m1', 'dish', 'Milanesa', 'milanesa', 850000, ?, ?)",
+        )
+        .run(NOW, NOW);
       first.close();
 
       const second = openDatabase(file, "drizzle");
-      const row = second.sqlite
-        .prepare("select value from settings where key = 'device.id'")
-        .get() as { value: string } | undefined;
-      expect(row?.value).toBe("abc");
+      const row = second.sqlite.prepare("select name from menu_items where id = 'm1'").get() as
+        | { name: string }
+        | undefined;
+      expect(row?.name).toBe("Milanesa");
       expect(second.sqlite.pragma("journal_mode", { simple: true })).toBe("wal");
       expect(second.sqlite.pragma("foreign_keys", { simple: true })).toBe(1);
       second.close();

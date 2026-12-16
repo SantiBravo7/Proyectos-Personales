@@ -82,7 +82,7 @@ export function ProductRow({ item, onChanged }: { item: MenuItem; onChanged: () 
               Inactivo
             </span>
           )}
-          <span className="text-body font-semibold">{formatCents(item.priceCents)}</span>
+          <span className="text-body font-semibold text-price">{formatCents(item.priceCents)}</span>
           <button type="button" onClick={startEditing} className={secondaryButton}>
             Editar
           </button>

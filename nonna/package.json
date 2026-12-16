@@ -2,7 +2,7 @@
   "name": "nonna",
   "version": "1.0.0",
   "private": true,
-  "description": "Nonna: punto de venta offline para una rotisería, con tablero web de ventas",
+  "description": "Nonna: punto de venta offline para una rotisería",
   "author": "Nonna",
   "type": "module",
   "main": "out/main/index.js",
@@ -21,13 +21,7 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:e2e": "playwright test -c playwright.config.ts",
-    "test:e2e:web": "playwright test -c playwright.web.config.ts",
-    "db:generate": "drizzle-kit generate",
-    "web:dev": "vite --config vite.web.config.ts",
-    "web:build": "vite build --config vite.web.config.ts",
-    "web:build:mock": "vite build --config vite.web.config.ts --mode mock",
-    "web:preview:mock": "vite preview --config vite.web.config.ts --mode mock",
-    "deploy:web": "vite build --config vite.web.config.ts && wrangler deploy"
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "better-sqlite3": "13.2.0",
@@ -37,7 +31,6 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@playwright/test": "1.65.2",
-    "@supabase/supabase-js": "2.120.0",
     "@tailwindcss/vite": "4.3.5",
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "24.19.4",
@@ -53,7 +46,6 @@
     "tailwindcss": "4.3.5",
     "typescript": "~6.0.3",
     "vite": "8.4.1",
-    "vitest": "5.1.2",
-    "wrangler": "4.171.0"
+    "vitest": "5.1.2"
   }
 }

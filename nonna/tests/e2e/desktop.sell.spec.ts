@@ -72,3 +72,37 @@ test("sin guarnición cobra solo el plato; cantidades y quitar", async ({ page }
   await page.getByRole("button", { name: "Tarjeta" }).click();
   await expect(charge(page)).toBeDisabled();
 });
+
+test("Filtrar ordena platos y bebidas por precio y por nombre", async ({ page }) => {
+  for (const item of [
+    { kind: "dish", name: "Zapallitos", priceCents: 300_000 },
+    { kind: "dish", name: "Asado", priceCents: 1_200_000 },
+    { kind: "dish", name: "Milanesa", priceCents: 850_000 },
+    { kind: "drink", name: "Soda", priceCents: 150_000 },
+    { kind: "drink", name: "Cerveza", priceCents: 400_000 },
+  ]) {
+    await invoke(page, "menu:create", item);
+  }
+  await invoke(page, "session:open", { openingCents: 0 });
+  await page.getByRole("button", { name: "Caja", exact: true }).click();
+  await page.getByRole("button", { name: "Vender", exact: true }).click();
+
+  const names = async (title: string) =>
+    (await page.getByRole("region", { name: title }).getByRole("button").allTextContents()).map(
+      (text) =>
+        ["Zapallitos", "Asado", "Milanesa", "Soda", "Cerveza"].find((n) => text.includes(n)),
+    );
+  const filter = page.getByRole("group", { name: "Filtrar" });
+  const price = filter.getByRole("button", { name: "Precio" });
+  await price.click();
+  expect(await names("Platos")).toEqual(["Asado", "Milanesa", "Zapallitos"]);
+  expect(await names("Bebidas")).toEqual(["Cerveza", "Soda"]);
+  await price.click();
+  expect(await names("Platos")).toEqual(["Zapallitos", "Milanesa", "Asado"]);
+  expect(await names("Bebidas")).toEqual(["Soda", "Cerveza"]);
+  await price.click();
+  await expect(price).toHaveAttribute("aria-pressed", "false");
+  await filter.getByRole("button", { name: "Plato" }).click();
+  expect(await names("Platos")).toEqual(["Asado", "Milanesa", "Zapallitos"]);
+  expect(await names("Bebidas")).toEqual(["Cerveza", "Soda"]);
+});

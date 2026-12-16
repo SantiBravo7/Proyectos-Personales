@@ -13,7 +13,6 @@ Una pantalla necesita leer o modificar algo que vive en el proceso main.
 2. En `src/main/services/<dominio>.ts`: función pura `(db, input: unknown, now: Date) => Result<T>` que valida con zod.
 3. En `src/main/ipc.ts`: agregar el handler al objeto tipado `IpcHandlers` llamando al servicio.
 4. Prueba unitaria del servicio en `tests/unit/<dominio>.test.ts` (camino feliz + un error con su `code`).
-5. Si la operación cambia datos que la nube ve, `enqueue` en la misma transacción.
 
 ## Verify
 ```bash

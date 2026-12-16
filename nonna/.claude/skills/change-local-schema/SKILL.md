@@ -11,8 +11,7 @@ Hace falta guardar un dato nuevo en la base local de la PC.
 ## Pasos
 1. Editar `src/main/db/schema.ts` (columnas nuevas: con `default` o nullable, para abrir bases viejas).
 2. `pnpm db:generate` — genera la migración nueva en `drizzle/` (nombre elegido por drizzle-kit; no renombrar).
-3. Si la columna se sincroniza: agregarla en `src/shared/cloud.ts` y en un archivo SQL nuevo `supabase/migrations/0002_<tema>.sql` (nunca editar `0001` ya aplicado).
-4. Correr las pruebas de base.
+3. Correr las pruebas de base.
 
 ## Verify
 ```bash

@@ -16,13 +16,11 @@
       "!!**/blueprints",
       "!!**/node_modules",
       "!!**/out",
-      "!!**/dist-web",
       "!!**/release",
       "!!**/drizzle",
       "!!**/.tmp",
       "!!**/test-results",
-      "!!**/playwright-report",
-      "!!**/.wrangler"
+      "!!**/playwright-report"
     ]
   },
   "formatter": {

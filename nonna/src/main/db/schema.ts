@@ -120,29 +120,3 @@ export const retiros = sqliteTable(
     check("retiros_amount_check", sql`amount_cents > 0`),
   ],
 );
-
-export const settings = sqliteTable("settings", {
-  key: text("key").primaryKey(),
-  value: text("value").notNull(),
-});
-
-export const outbox = sqliteTable(
-  "outbox",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    entity: text("entity").notNull(),
-    entityId: text("entity_id").notNull(),
-    payload: text("payload").notNull(),
-    createdAt: text("created_at").notNull(),
-    attempts: integer("attempts").notNull().default(0),
-    lastError: text("last_error"),
-    nextAttemptAt: text("next_attempt_at"),
-  },
-  (t) => [
-    index("outbox_next_attempt_at_idx").on(t.nextAttemptAt),
-    check(
-      "outbox_entity_check",
-      sql`entity in ('cash_sessions', 'comandas', 'comanda_lines', 'retiros')`,
-    ),
-  ],
-);

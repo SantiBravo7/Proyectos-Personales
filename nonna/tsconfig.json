@@ -16,6 +16,6 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "web", "tests", "*.ts"],
+  "include": ["src", "tests", "scripts", "*.ts"],
   "exclude": ["node_modules", "out", "dist-web", "release", "drizzle", ".tmp", "blueprints"]
 }

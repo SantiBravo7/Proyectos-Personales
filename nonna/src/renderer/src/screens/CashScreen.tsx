@@ -111,7 +111,9 @@ export function CashScreen() {
                   >
                     <span className="text-fg-muted">{formatTime(retiro.createdAt)}</span>
                     <span className="grow">{retiro.reason}</span>
-                    <span className="font-semibold">{formatCents(retiro.amountCents)}</span>
+                    <span className="font-semibold text-price">
+                      {formatCents(retiro.amountCents)}
+                    </span>
                   </li>
                 ))}
               </ul>

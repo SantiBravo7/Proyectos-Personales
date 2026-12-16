@@ -11,7 +11,7 @@ import {
 import type { Db } from "../db/client.ts";
 import { menuItems } from "../db/schema.ts";
 
-// Menú: nunca se borra un ítem, se desactiva. El menú no sube a la nube (sin outbox).
+// Menú: nunca se borra un ítem, se desactiva.
 
 const nameSchema = z.string().trim().min(1).max(60);
 const priceSchema = z.number().int().min(0).max(100_000_000);

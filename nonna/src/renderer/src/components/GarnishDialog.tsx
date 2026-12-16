@@ -21,7 +21,7 @@ export function GarnishDialog({ garnishes, onPick, onClose }: Props) {
             className={`${secondaryButton} flex justify-between gap-3`}
           >
             <span>{garnish.name}</span>
-            <span className="text-fg-muted">+ {formatCents(garnish.priceCents)}</span>
+            <span className="font-semibold text-price">+ {formatCents(garnish.priceCents)}</span>
           </button>
         ))}
         <button type="button" onClick={() => onPick(null)} className={secondaryButton}>

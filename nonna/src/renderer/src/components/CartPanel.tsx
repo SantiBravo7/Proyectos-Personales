@@ -37,7 +37,7 @@ export function CartPanel(props: Props) {
             <li key={`${line.itemId}-${line.garnishId}`} className="border-b border-border pb-3">
               <div className="flex justify-between gap-3 text-body">
                 <span>{name}</span>
-                <span className="whitespace-nowrap font-semibold">
+                <span className="whitespace-nowrap font-semibold text-price">
                   {formatCents(
                     lineTotalCents(line.itemUnitCents, line.garnishUnitCents, line.quantity),
                   )}
@@ -75,7 +75,10 @@ export function CartPanel(props: Props) {
       </ul>
       <div className="sticky bottom-0 flex flex-col gap-3 bg-surface py-2">
         <p className="flex justify-between text-title font-semibold">
-          Total <span data-testid="cart-total">{formatCents(cartTotalCents(cart))}</span>
+          Total{" "}
+          <span data-testid="cart-total" className="text-price">
+            {formatCents(cartTotalCents(cart))}
+          </span>
         </p>
         <fieldset className="grid grid-cols-3 gap-2">
           <legend className="mb-1 text-small text-fg-muted">Medio de pago</legend>

@@ -15,15 +15,9 @@ La primera vez Windows puede mostrar **"Windows protegió su PC"**. Es lo espera
 1. Tocar `Más información`.
 2. Tocar `Ejecutar de todas formas`.
 
-## Configurar la nube
-
-La nube es opcional: Nonna vende y cierra caja sin internet. Para subir las ventas al tablero del dueño:
-
-1. Abrir `Ajustes` → `Nube`.
-2. Cargar la dirección del proyecto, la clave pública y el email y la contraseña de la cuenta técnica (ver `puesta-en-marcha.md`).
-3. Tocar `Sincronizar ahora` y comprobar que el indicador de última sincronización muestra la hora actual.
-
 ## Copias de seguridad
+
+Nonna no usa internet: todo queda en esta PC, así que las copias son el único respaldo.
 
 Nonna hace una copia por día en `%APPDATA%\Nonna\backups` (guarda las últimas 30). También se puede hacer una a mano en `Ajustes`.
 

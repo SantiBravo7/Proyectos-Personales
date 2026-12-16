@@ -49,7 +49,7 @@ export function ComandaDetailDialog({ comanda, onClose, onVoided }: Props) {
                 {line.quantity} × {line.itemName}
                 {line.garnishName ? ` con ${line.garnishName}` : ""}
               </span>
-              <span className="font-semibold">{formatCents(line.lineTotalCents)}</span>
+              <span className="font-semibold text-price">{formatCents(line.lineTotalCents)}</span>
             </li>
           ))}
         </ul>

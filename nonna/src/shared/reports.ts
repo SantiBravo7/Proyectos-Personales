@@ -1,7 +1,7 @@
 import { type Period, rangeFor } from "./dates.ts";
 import { type CashSession, type MenuKind, PAYMENT_METHODS, type PaymentMethod } from "./ipc.ts";
 
-// Informes: puro, sin base de datos. Lo usan el escritorio y el tablero web.
+// Informes: puro, sin base de datos. Lo usa el escritorio.
 
 export type ReportPeriod = Period;
 

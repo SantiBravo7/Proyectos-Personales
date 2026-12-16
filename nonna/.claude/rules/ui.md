@@ -1,8 +1,7 @@
 ---
-description: Interfaz de mostrador (renderer) y tablero web
+description: Interfaz de mostrador (renderer)
 paths:
   - "src/renderer/**"
-  - "web/**"
 ---
 
 # Interfaz
@@ -15,6 +14,5 @@ paths:
 - Cada lista o pantalla asíncrona tiene estado de carga (`Cargando…`), vacío (texto explícito) y error (mensaje + botón `Reintentar`).
 - Formularios: `<label>` asociado a cada input, errores como texto (`role="alert"`), nunca solo color.
 - Todo `<button>` lleva `type="button"` o `type="submit"`. Diálogos con `role="dialog"` y `aria-modal="true"`, cierran con Escape.
-- Avisos de estado (comanda guardada, sincronización) en una región `aria-live="polite"`.
-- Web: mobile-first, sin scroll horizontal a 320 px, ancho máximo 960 px. Solo lectura: ningún botón que modifique datos.
+- Avisos de estado (comanda guardada) en una región `aria-live="polite"`.
 - Nunca cargar contenido remoto en la ventana de Electron; nunca `window.open` a URLs externas.

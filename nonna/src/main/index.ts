@@ -27,6 +27,13 @@ function webPreferences(): Electron.WebPreferences {
   };
 }
 
+// Icono de la ventana: empaquetado en resources/, en desarrollo en build/.
+function iconFile(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, "icon.png")
+    : join(app.getAppPath(), "build", "icon.png");
+}
+
 function rendererFile(): string {
   return fileURLToPath(new URL("../renderer/index.html", import.meta.url));
 }
@@ -102,6 +109,7 @@ function createWindow(): void {
     show: false,
     autoHideMenuBar: true,
     title: "Nonna",
+    icon: iconFile(),
     webPreferences: webPreferences(),
   });
   win.once("ready-to-show", () => win.show());

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import type { MenuItem, MenuKind } from "../../../shared/ipc.ts";
+import { type SortOrder, sortItems } from "../../../shared/sort.ts";
 import { NewProductForm } from "../components/NewProductForm.tsx";
 import { ProductRow } from "../components/ProductRow.tsx";
+import { SortFilter } from "../components/SortFilter.tsx";
 import { secondaryButton } from "../components/styles.ts";
 
 const GROUPS: { kind: MenuKind; title: string }[] = [
@@ -14,6 +16,7 @@ export function MenuScreen() {
   const [items, setItems] = useState<MenuItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [onlyActive, setOnlyActive] = useState(true);
+  const [order, setOrder] = useState<SortOrder>(null);
 
   const load = useCallback(async () => {
     const result = await window.nonna.invoke("menu:list", { includeInactive: true });
@@ -30,6 +33,7 @@ export function MenuScreen() {
   }, [load]);
 
   const visible = (items ?? []).filter((item) => item.active || !onlyActive);
+  const sorted = sortItems(visible, order);
 
   return (
     <div className="flex flex-col gap-4">
@@ -44,6 +48,7 @@ export function MenuScreen() {
         />
         Solo activos
       </label>
+      <SortFilter order={order} onChange={setOrder} />
       {error ? (
         <div role="alert" className="flex items-center gap-3 text-body text-destructive">
           {error}
@@ -60,7 +65,7 @@ export function MenuScreen() {
         <p className="text-body text-fg-muted">No hay productos activos</p>
       ) : null}
       {GROUPS.map(({ kind, title }) => {
-        const group = visible.filter((item) => item.kind === kind);
+        const group = sorted.filter((item) => item.kind === kind);
         return group.length === 0 ? null : (
           <section key={kind} aria-label={title}>
             <h3 className="mb-2 text-body font-semibold">{title}</h3>

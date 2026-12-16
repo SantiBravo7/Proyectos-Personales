@@ -17,7 +17,7 @@ export function ProductGrid({ title, items, onPick }: Props) {
             className="flex min-h-24 flex-col items-start justify-between gap-1 rounded-card border border-border bg-surface p-3 text-left text-body"
           >
             <span className="font-semibold">{item.name}</span>
-            <span className="text-fg-muted">{formatCents(item.priceCents)}</span>
+            <span className="font-semibold text-price">{formatCents(item.priceCents)}</span>
           </button>
         ))}
       </div>

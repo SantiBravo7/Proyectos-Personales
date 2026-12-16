@@ -118,18 +118,6 @@ export type BackupStatus = {
   count: number;
 };
 
-export type CloudConfigInput = { url: string; anonKey: string; email: string; password: string };
-// Nunca incluye la contraseña ni la clave.
-export type CloudConfigView = { configured: boolean; url: string; email: string };
-export type SyncStatus = {
-  configured: boolean;
-  online: boolean;
-  pendingCount: number;
-  lastSuccessAt: string | null;
-  lastError: string | null;
-  nextAttemptAt: string | null;
-};
-
 export type IpcContract = {
   "app:version": { input: null; output: { version: string } };
   "menu:list": { input: { includeInactive: boolean }; output: MenuItem[] };
@@ -159,10 +147,6 @@ export type IpcContract = {
   "backup:status": { input: null; output: BackupStatus };
   "backup:run": { input: null; output: BackupStatus };
   "backup:openFolder": { input: null; output: { opened: boolean } };
-  "cloud:getConfig": { input: null; output: CloudConfigView };
-  "cloud:setConfig": { input: CloudConfigInput; output: CloudConfigView };
-  "sync:status": { input: null; output: SyncStatus };
-  "sync:run": { input: null; output: SyncStatus };
 };
 
 export type IpcChannel = keyof IpcContract;
@@ -190,10 +174,6 @@ export const IPC_CHANNELS = [
   "backup:status",
   "backup:run",
   "backup:openFolder",
-  "cloud:getConfig",
-  "cloud:setConfig",
-  "sync:status",
-  "sync:run",
 ] as const satisfies readonly IpcChannel[];
 
 type MissingChannels = Exclude<IpcChannel, (typeof IPC_CHANNELS)[number]>;

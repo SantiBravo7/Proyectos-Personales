@@ -14,7 +14,6 @@ import { businessDateOf } from "../../shared/dates.ts";
 import { formatCents } from "../../shared/money.ts";
 import type { Db } from "../db/client.ts";
 import { cashSessions, comandas, retiros } from "../db/schema.ts";
-import { enqueue } from "./sync.ts";
 
 // Caja: una sola sesión abierta; todo lo de una sesión cuenta en su fecha de apertura.
 
@@ -104,7 +103,6 @@ export function openSession(db: Db, input: unknown, now: Date): Result<SessionSu
       })
       .returning()
       .get();
-    enqueue(tx, "cash_sessions", row);
     return ok(summarize(tx, row));
   });
 }
@@ -132,7 +130,6 @@ export function closeSession(db: Db, input: unknown, now: Date): Result<CashSess
       .where(eq(cashSessions.id, open.id))
       .returning()
       .get();
-    enqueue(tx, "cash_sessions", row);
     return ok(toSession(row));
   });
 }
@@ -175,7 +172,6 @@ export function createRetiro(db: Db, input: unknown, now: Date): Result<Retiro> 
       })
       .returning()
       .get();
-    enqueue(tx, "retiros", row);
     return ok(toRetiro(row));
   });
 }

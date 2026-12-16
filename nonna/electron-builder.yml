@@ -10,18 +10,22 @@ files:
 extraResources:
   - from: drizzle
     to: drizzle
+  - from: build/icon.png
+    to: icon.png
 # Precauciones no verificadas para better-sqlite3 13 (N-API, prebuild win32-x64): no recompilar
 # contra Electron y dejar el .node fuera del asar.
 npmRebuild: false
 asarUnpack:
   - "**/*.node"
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch:
         - x64
-  # Sin firma de código (aceptado): evita descargar herramientas de firma.
-  signAndEditExecutable: false
+  # Sin firma de código (aceptado); sí se edita el .exe para incrustar el icono.
+  signAndEditExecutable: true
+  signExecutable: false
   artifactName: nonna-setup-${version}.${ext}
 nsis:
   oneClick: true

@@ -57,3 +57,26 @@ test("crear, persistir tras reabrir y desactivar un plato", async ({ dataDir }) 
     await second.close();
   }
 });
+
+test("Filtrar: Precio alterna mayor-menor, menor-mayor y se apaga; Plato ordena A-Z", async ({
+  page,
+}) => {
+  await openMenu(page);
+  await addDish(page, "Zapallitos", "3.000");
+  await addDish(page, "Asado", "12.000");
+  await addDish(page, "Milanesa", "8.000");
+  const names = async () =>
+    (
+      await page.getByRole("region", { name: "Platos" }).getByRole("listitem").allTextContents()
+    ).map((text) => ["Zapallitos", "Asado", "Milanesa"].find((name) => text.includes(name)));
+  const filter = page.getByRole("group", { name: "Filtrar" });
+  const price = filter.getByRole("button", { name: "Precio" });
+  await price.click();
+  expect(await names()).toEqual(["Asado", "Milanesa", "Zapallitos"]);
+  await price.click();
+  expect(await names()).toEqual(["Zapallitos", "Milanesa", "Asado"]);
+  await price.click();
+  await expect(price).toHaveAttribute("aria-pressed", "false");
+  await filter.getByRole("button", { name: "Plato" }).click();
+  expect(await names()).toEqual(["Asado", "Milanesa", "Zapallitos"]);
+});

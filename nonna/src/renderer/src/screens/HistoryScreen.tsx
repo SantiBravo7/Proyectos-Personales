@@ -123,7 +123,7 @@ export function HistoryScreen() {
               {comanda.voidedAt ? (
                 <span className="font-semibold text-destructive">Anulada</span>
               ) : null}
-              <span className={comanda.voidedAt ? "line-through" : "font-semibold"}>
+              <span className={comanda.voidedAt ? "line-through" : "font-semibold text-price"}>
                 {formatCents(comanda.totalCents)}
               </span>
             </button>

@@ -22,8 +22,6 @@
       "Bash(pnpm pack:dir)",
       "Bash(pnpm dist)",
       "Bash(pnpm db:generate)",
-      "Bash(pnpm web:build)",
-      "Bash(pnpm web:build:mock)",
       "Bash(rm -f .tmp/smoke/smoke.txt)",
       "Bash(./release/win-unpacked/Nonna.exe --smoke)",
       "Bash(git add -- .)",
@@ -43,8 +41,6 @@
       "Bash(git push:*)",
       "Bash(git add -A:*)",
       "Bash(git init:*)",
-      "Bash(pnpm deploy:web)",
-      "Bash(pnpm exec wrangler:*)",
       "Bash(pnpm dlx:*)",
       "Bash(npx:*)"
     ]

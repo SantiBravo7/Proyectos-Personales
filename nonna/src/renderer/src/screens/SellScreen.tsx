@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { addToCart, type CartLine, changeQuantity, removeLine } from "../../../shared/cart.ts";
 import type { MenuItem, PaymentMethod } from "../../../shared/ipc.ts";
+import { type SortOrder, sortItems } from "../../../shared/sort.ts";
 import { CartPanel } from "../components/CartPanel.tsx";
 import { GarnishDialog } from "../components/GarnishDialog.tsx";
 import { ProductGrid } from "../components/ProductGrid.tsx";
+import { SortFilter } from "../components/SortFilter.tsx";
 import { primaryButton, secondaryButton } from "../components/styles.ts";
 
 type State = { items: MenuItem[]; isOpen: boolean };
@@ -16,6 +18,7 @@ export function SellScreen({ onGoToCash }: { onGoToCash: () => void }) {
   const [payment, setPayment] = useState<PaymentMethod | null>(null);
   const [dish, setDish] = useState<MenuItem | null>(null);
   const [saving, setSaving] = useState(false);
+  const [order, setOrder] = useState<SortOrder>(null);
 
   const load = useCallback(async () => {
     const [menu, session] = await Promise.all([
@@ -64,8 +67,8 @@ export function SellScreen({ onGoToCash }: { onGoToCash: () => void }) {
 
   const items = state?.items ?? [];
   const ofKind = (kind: MenuItem["kind"]) => items.filter((item) => item.kind === kind);
-  const dishes = ofKind("dish");
-  const drinks = ofKind("drink");
+  const dishes = sortItems(ofKind("dish"), order);
+  const drinks = sortItems(ofKind("drink"), order);
 
   return (
     <div className="flex flex-col gap-4">
@@ -99,6 +102,7 @@ export function SellScreen({ onGoToCash }: { onGoToCash: () => void }) {
                   Todavía no cargaste productos. Andá a Menú.
                 </p>
               ) : null}
+              <SortFilter order={order} onChange={setOrder} />
               <ProductGrid title="Platos" items={dishes} onPick={setDish} />
               <ProductGrid title="Bebidas" items={drinks} onPick={(drink) => add(drink, null)} />
             </>

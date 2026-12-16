@@ -27,7 +27,9 @@ export function ReportItemsTable({ title, items }: Props) {
             <tr key={item.name} className="border-t border-border tabular-nums">
               <td className="py-2">{item.name}</td>
               <td className="text-right">{item.quantity}</td>
-              <td className="text-right">{formatCents(item.totalCents)}</td>
+              <td className="text-right font-semibold text-price">
+                {formatCents(item.totalCents)}
+              </td>
             </tr>
           ))}
         </tbody>
